@@ -50,7 +50,7 @@ This file configures the registers and sensors for the Sungrow SH-RT Hybrid Inve
 
 **Example Configuration:**
 
-`yaml
+yaml
 # Import common entities
 include:
    common_entities.yaml
@@ -62,4 +62,4 @@ registers:
    write:
    # System Control
       { name: "system_time_year", address: 5300, type: "uint16", min: 2000, max: 2099 }
-   # ... additional write registers ...`
+   # ... additional write registers ...
