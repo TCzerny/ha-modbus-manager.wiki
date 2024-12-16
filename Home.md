@@ -49,3 +49,17 @@ Welcome to the **Modbus Manager** Wiki for the **Sungrow SH-RT Hybrid Inverter**
 This file configures the registers and sensors for the Sungrow SH-RT Hybrid Inverter.
 
 **Example Configuration:**
+
+`yaml
+# Import common entities
+include:
+   common_entities.yaml
+registers:
+   read:
+   # System Status & Control
+      { name: "device_type_code", address: 5000, type: "uint16" }
+   # ... additional registers ...
+   write:
+   # System Control
+      { name: "system_time_year", address: 5300, type: "uint16", min: 2000, max: 2099 }
+   # ... additional write registers ...`
