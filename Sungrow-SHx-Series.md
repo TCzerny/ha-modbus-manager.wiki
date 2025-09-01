@@ -1,10 +1,23 @@
 # Sungrow SHx Series Template
 
-## 📋 Overview
+## Table of Contents
+
+1. [Overview](#overview)
+2. [Device Information](#device-information)
+3. [Template Features](#template-features)
+4. [Register Mapping](#register-mapping)
+5. [Setup Instructions](#setup-instructions)
+6. [Usage Examples](#usage-examples)
+7. [Advanced Configuration](#advanced-configuration)
+8. [Important Notes](#important-notes)
+9. [Troubleshooting](#troubleshooting)
+10. [Support](#support)
+
+## Overview
 
 The Sungrow SHx Series template provides comprehensive support for Sungrow SHx hybrid inverters. This template includes all sensors, controls, and calculated values needed for monitoring and controlling solar energy systems.
 
-## 🚗 Device Information
+## Device Information
 
 - **Manufacturer**: Sungrow
 - **Model**: SHx Series (SH5K, SH10K, SH15K, SH20K)
@@ -260,6 +273,11 @@ For issues with the Sungrow SHx template:
 2. **Verify register mapping** matches your device
 3. **Test Modbus connection** with external tools
 4. **Create GitHub issue** with debug information
+
+### Related Documentation
+- **[Home](Home)** - Main documentation and overview
+- **[Compleo eBox Professional](Compleo-eBox-Professional)** - EV charger template
+- **[Aggregate Sensors](Aggregate-Sensors)** - Aggregate sensor configuration
 
 ---
 

@@ -1,10 +1,23 @@
 # Compleo eBox Professional Template
 
-## 📋 Overview
+## Table of Contents
+
+1. [Overview](#overview)
+2. [Device Information](#device-information)
+3. [Template Features](#template-features)
+4. [Register Mapping](#register-mapping)
+5. [Setup Instructions](#setup-instructions)
+6. [Usage Examples](#usage-examples)
+7. [Advanced Configuration](#advanced-configuration)
+8. [Important Notes](#important-notes)
+9. [Troubleshooting](#troubleshooting)
+10. [Support](#support)
+
+## Overview
 
 The Compleo eBox Professional template provides comprehensive support for the Compleo eBox Professional EV charger (also known as Innogy eBox). This template includes all sensors, controls, and calculated values needed for monitoring and controlling EV charging.
 
-## 🚗 Device Information
+## Device Information
 
 - **Manufacturer**: Compleo
 - **Model**: eBox Professional
@@ -265,6 +278,11 @@ For issues with the Compleo eBox template:
 2. **Verify register mapping** matches your device
 3. **Test Modbus connection** with external tools
 4. **Create GitHub issue** with debug information
+
+### Related Documentation
+- **[Home](Home)** - Main documentation and overview
+- **[Sungrow SHx Series](Sungrow-SHx-Series)** - Solar inverter template
+- **[Aggregate Sensors](Aggregate-Sensors)** - Aggregate sensor configuration
 
 ---
 

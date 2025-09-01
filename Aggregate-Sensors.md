@@ -1,17 +1,32 @@
 # Aggregate Sensors Documentation
 
-## 📊 Overview
+## Table of Contents
+
+1. [Overview](#overview)
+2. [What are Aggregate Sensors?](#what-are-aggregate-sensors)
+3. [Setup and Configuration](#setup-and-configuration)
+4. [Available Aggregate Groups](#available-aggregate-groups)
+5. [Example Configuration](#example-configuration)
+6. [Template Configuration](#template-configuration)
+7. [Usage Examples](#usage-examples)
+8. [Important Notes](#important-notes)
+9. [Troubleshooting](#troubleshooting)
+10. [Advanced Configuration](#advanced-configuration)
+11. [Best Practices](#best-practices)
+12. [Support](#support)
+
+## Overview
 
 Aggregate sensors allow you to combine values from multiple Modbus Manager devices and create higher-level statistics. This is particularly useful for solar installations with multiple inverters, battery storage systems, or other energy devices.
 
-## 🎯 What are Aggregate Sensors?
+## What are Aggregate Sensors?
 
 Aggregate sensors collect data from all sensors with the same `group` property and calculate:
-- **Sum**: Addition of all values
-- **Average**: Arithmetic mean
-- **Maximum**: Highest value
-- **Minimum**: Lowest value
-- **Count**: Number of devices/sensors
+- **Sum**: Addition of all values (total power, total current)
+- **Average**: Arithmetic mean (average efficiency, average temperature)
+- **Maximum**: Highest value (peak power, maximum temperature)
+- **Minimum**: Lowest value (minimum voltage, minimum efficiency)
+- **Count**: Number of devices/sensors (active device count)
 
 ## 🏗️ Setup and Configuration
 
@@ -312,6 +327,11 @@ For problems with aggregate sensors:
    - Modbus Manager version
    - Debug logs
    - Template configuration
+
+### Related Documentation
+- **[Home](Home)** - Main documentation and overview
+- **[Sungrow SHx Series](Sungrow-SHx-Series)** - Solar inverter template
+- **[Compleo eBox Professional](Compleo-eBox-Professional)** - EV charger template
 
 ---
 
