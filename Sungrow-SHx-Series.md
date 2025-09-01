@@ -4,14 +4,14 @@
 
 1. [Overview](#overview)
 2. [Device Information](#device-information)
-3. [Template Features](#template-features)
-4. [Register Mapping](#register-mapping)
-5. [Setup Instructions](#setup-instructions)
-6. [Usage Examples](#usage-examples)
-7. [Advanced Configuration](#advanced-configuration)
-8. [Important Notes](#important-notes)
-9. [Troubleshooting](#troubleshooting)
-10. [Support](#support)
+3. [Template Features](#-template-features)
+4. [Register Mapping](#-register-mapping)
+5. [Setup Instructions](#-setup-instructions)
+6. [Usage Examples](#-usage-examples)
+7. [Advanced Configuration](#-advanced-configuration)
+8. [Important Notes](#-important-notes)
+9. [Troubleshooting](#-troubleshooting)
+10. [Support](#-support)
 
 ## Overview
 

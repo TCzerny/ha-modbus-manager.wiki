@@ -4,16 +4,16 @@
 
 1. [Overview](#overview)
 2. [What are Aggregate Sensors?](#what-are-aggregate-sensors)
-3. [Setup and Configuration](#setup-and-configuration)
+3. [Setup and Configuration](#-setup-and-configuration)
 4. [Available Aggregate Groups](#available-aggregate-groups)
-5. [Example Configuration](#example-configuration)
-6. [Template Configuration](#template-configuration)
-7. [Usage Examples](#usage-examples)
-8. [Important Notes](#important-notes)
-9. [Troubleshooting](#troubleshooting)
-10. [Advanced Configuration](#advanced-configuration)
-11. [Best Practices](#best-practices)
-12. [Support](#support)
+5. [Example Configuration](#-example-configuration)
+6. [Template Configuration](#-template-configuration)
+7. [Usage Examples](#-usage-examples)
+8. [Important Notes](#-important-notes)
+9. [Troubleshooting](#-troubleshooting)
+10. [Advanced Configuration](#-advanced-configuration)
+11. [Best Practices](#-best-practices)
+12. [Support](#-support)
 
 ## Overview
 
