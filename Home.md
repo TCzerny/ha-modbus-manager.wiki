@@ -1,6 +1,6 @@
 # Modbus Manager Wiki
 
-Welcome to the comprehensive documentation for the **Home Assistant Modbus Manager** - a production-ready, modular, template-based Modbus Manager with predefined device templates for popular energy devices.
+Welcome to the comprehensive documentation for the **Home Assistant Modbus Manager** - a beta version, modular, template-based Modbus Manager with predefined device templates for popular energy devices.
 
 ## Table of Contents
 
@@ -34,12 +34,12 @@ Welcome to the comprehensive documentation for the **Home Assistant Modbus Manag
 
 ## What is Modbus Manager?
 
-Modbus Manager is a **production-ready** Home Assistant integration that provides **ready-to-use templates** for popular energy devices. Instead of manually configuring Modbus registers, you simply select a device template and configure the connection.
+Modbus Manager is a **beta version** Home Assistant integration that provides **ready-to-use templates** for popular energy devices. Instead of manually configuring Modbus registers, you simply select a device template and configure the connection.
 
 ### Key Benefits
 
 - **🎯 Predefined Templates**: No need to manually configure Modbus registers
-- **🌍 Internationalization**: German and English translations for all interfaces
+
 - **⚙️ Dynamic Configuration**: Automatic sensor filtering based on device parameters
 - **🔢 Float Support**: Complete IEEE 754 32-bit and 64-bit floating-point conversion
 - **📊 Aggregate Sensors**: Automatic aggregation across multiple devices
@@ -50,12 +50,7 @@ Modbus Manager is a **production-ready** Home Assistant integration that provide
 
 ## 🚀 New in Version 0.5.0
 
-### 🌍 Internationalization & UI Improvements
-- **German and English translations** for all ConfigFlow fields
-- **Dynamic field descriptions** loaded from JSON translation files
-- **Asynchronous translation loading** to avoid blocking event loop
-- **Improved SunSpec Standard ConfigFlow** field descriptions
-- **Better user experience** with localized interface
+
 
 ### ⚙️ Enhanced Dynamic Configuration
 - **Automatic sensor filtering** based on device parameters
@@ -94,7 +89,7 @@ Each device template includes:
 - **🔍 Binary Sensors**: Status indicators and alarms
 - **📈 Aggregate Integration**: Automatic grouping for multi-device setups
 - **🏷️ Device Grouping**: Organized sensor groups with consistent prefixes
-- **🌍 Internationalization**: Localized field descriptions and labels
+
 
 ### Device-Specific Grouping
 
@@ -125,31 +120,7 @@ The **[Compleo eBox Professional](Compleo-eBox-Professional)** template provides
 - **Controls**: Current settings, fallback current, charging control
 - **Groups**: EV_charging_power, EV_current, EV_efficiency
 
-## 🌍 Internationalization
 
-### Supported Languages
-- **English** (default)
-- **German** (Deutsch)
-
-### Features
-- **Dynamic field descriptions** loaded from translation files
-- **Asynchronous loading** to prevent UI blocking
-- **Automatic language detection** based on Home Assistant locale
-- **Fallback to English** if translations are missing
-
-### Configuration Example
-```yaml
-# German configuration example
-config:
-  step:
-    device_config:
-      data:
-        phases: "Anzahl Phasen (1 oder 3)"
-        mppt_count: "Anzahl MPPT-Tracker"
-        battery_enabled: "Batterie-Unterstützung aktiviert"
-        firmware_version: "Firmware-Version"
-        connection_type: "Verbindungstyp"
-```
 
 ## ⚙️ Dynamic Configuration
 
@@ -416,5 +387,5 @@ This project is licensed under the MIT License - see the [LICENSE](https://githu
 
 **Last Updated**: January 2025  
 **Version**: 0.5.0  
-**Status**: Production Ready  
+**Status**: Beta Version - Ready for Testing  
 **Maintainer**: [TCzerny](https://github.com/TCzerny)

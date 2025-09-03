@@ -5,9 +5,8 @@
 1. [Overview](#overview)
 2. [🚀 New in Version 0.5.0](#-new-in-version-050)
 3. [What are Aggregate Sensors?](#what-are-aggregate-sensors)
-4. [🌍 Internationalization](#-internationalization)
-5. [🔢 Float Data Types](#-float-data-types)
-6. [🔧 Services & Diagnostics](#-services--diagnostics)
+4. [🔢 Float Data Types](#-float-data-types)
+5. [🔧 Services & Diagnostics](#-services--diagnostics)
 7. [🏗️ Setup and Configuration](#-setup-and-configuration)
 8. [📊 Available Aggregate Groups](#available-aggregate-groups)
 9. [📋 Example Configuration](#-example-configuration)
@@ -20,15 +19,11 @@
 
 ## Overview
 
-Aggregate sensors allow you to combine values from multiple Modbus Manager devices and create higher-level statistics. This **production-ready** feature is particularly useful for solar installations with multiple inverters, battery storage systems, or other energy devices.
+Aggregate sensors allow you to combine values from multiple Modbus Manager devices and create higher-level statistics. This **beta version** feature is particularly useful for solar installations with multiple inverters, battery storage systems, or other energy devices.
 
 ## 🚀 New in Version 0.5.0
 
-### 🌍 Internationalization
-- **German and English translations** for all ConfigFlow fields
-- **Dynamic field descriptions** loaded from JSON translation files
-- **Asynchronous translation loading** to avoid blocking event loop
-- **Improved user experience** with localized interface
+
 
 ### 🔢 Float Data Type Support
 - **IEEE 754 32-bit** (float32) floating-point conversion
@@ -63,43 +58,6 @@ Aggregate sensors collect data from all sensors with the same `group` property a
 - **🔍 Trend Analysis**: Identify patterns across devices
 - **⚡ Real-time Aggregation**: Live updates from all devices
 - **🎯 Float Precision**: High-precision calculations with IEEE 754 support
-
-## 🌍 Internationalization
-
-### Supported Languages
-- **English** (default)
-- **German** (Deutsch)
-
-### Dynamic Field Descriptions
-The aggregate system provides localized field descriptions for all configuration options:
-
-#### English Configuration
-```yaml
-config:
-  step:
-    aggregate_config:
-      data:
-        prefix: "Unique prefix for aggregate sensors"
-        selected_aggregates: "Select aggregate sensors to create"
-        scan_interval: "Scan interval in seconds"
-```
-
-#### German Configuration
-```yaml
-config:
-  step:
-    aggregate_config:
-      data:
-        prefix: "Eindeutiges Präfix für Aggregat-Sensoren"
-        selected_aggregates: "Aggregat-Sensoren auswählen"
-        scan_interval: "Scan-Intervall in Sekunden"
-```
-
-### Translation Features
-- **Automatic language detection** based on Home Assistant locale
-- **Fallback to English** if translations are missing
-- **Asynchronous loading** to prevent UI blocking
-- **Dynamic field updates** based on selected language
 
 ## 🔢 Float Data Types
 

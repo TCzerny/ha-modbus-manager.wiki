@@ -6,9 +6,8 @@
 2. [Device Information](#device-information)
 3. [🚀 New in Version 0.5.0](#-new-in-version-050)
 4. [🔧 Template Features](#-template-features)
-5. [🌍 Internationalization](#-internationalization)
-6. [🔢 Float Data Types](#-float-data-types)
-7. [🔧 Services & Diagnostics](#-services--diagnostics)
+5. [🔢 Float Data Types](#-float-data-types)
+6. [🔧 Services & Diagnostics](#-services--diagnostics)
 8. [📋 Register Mapping](#-register-mapping)
 9. [🏗️ Setup Instructions](#-setup-instructions)
 10. [📊 Usage Examples](#-usage-examples)
@@ -19,7 +18,7 @@
 
 ## Overview
 
-The Compleo eBox Professional template provides comprehensive support for the Compleo eBox Professional EV charger (also known as Innogy eBox). This **production-ready** template includes all sensors, controls, calculated values, and advanced features needed for monitoring and controlling EV charging.
+The Compleo eBox Professional template provides comprehensive support for the Compleo eBox Professional EV charger (also known as Innogy eBox). This **beta version** template includes all sensors, controls, calculated values, and advanced features needed for monitoring and controlling EV charging.
 
 ## Device Information
 
@@ -28,15 +27,11 @@ The Compleo eBox Professional template provides comprehensive support for the Co
 - **Type**: EV Charger
 - **Protocol**: Modbus TCP
 - **Features**: 3-phase charging, current control, fallback settings
-- **Status**: Production Ready
+- **Status**: Beta Version - Ready for Testing
 
 ## 🚀 New in Version 0.5.0
 
-### 🌍 Internationalization
-- **German and English translations** for all ConfigFlow fields
-- **Dynamic field descriptions** loaded from JSON translation files
-- **Asynchronous translation loading** to avoid blocking event loop
-- **Improved user experience** with localized interface
+
 
 ### 🔢 Float Data Type Support
 - **IEEE 754 32-bit** (float32) floating-point conversion
@@ -105,47 +100,6 @@ The Compleo eBox Professional template provides comprehensive support for the Co
 - **eBox Charging Mode**: Set charging mode (normal, eco, fast)
 - **eBox Load Balancing**: Enable/disable load balancing
 - **eBox Emergency Stop**: Emergency stop control
-
-## 🌍 Internationalization
-
-### Supported Languages
-- **English** (default)
-- **German** (Deutsch)
-
-### Dynamic Field Descriptions
-The template provides localized field descriptions for all configuration options:
-
-#### English Configuration
-```yaml
-config:
-  step:
-    device_config:
-      data:
-        host: "Device IP address"
-        port: "Modbus TCP port (usually 502)"
-        slave_id: "Modbus slave address"
-        prefix: "Unique prefix for this device"
-        scan_interval: "Scan interval in seconds"
-```
-
-#### German Configuration
-```yaml
-config:
-  step:
-    device_config:
-      data:
-        host: "Geräte-IP-Adresse"
-        port: "Modbus TCP-Port (normalerweise 502)"
-        slave_id: "Modbus-Slave-Adresse"
-        prefix: "Eindeutiges Präfix für dieses Gerät"
-        scan_interval: "Scan-Intervall in Sekunden"
-```
-
-### Translation Features
-- **Automatic language detection** based on Home Assistant locale
-- **Fallback to English** if translations are missing
-- **Asynchronous loading** to prevent UI blocking
-- **Dynamic field updates** based on selected language
 
 ## 🔢 Float Data Types
 
@@ -567,7 +521,7 @@ logger:
 
 ### Version Information
 - **Current Version**: 0.5.0
-- **Status**: Production Ready
+- **Status**: Beta Version - Ready for Testing
 - **Last Updated**: January 2025
 - **Maintainer**: [TCzerny](https://github.com/TCzerny)
 
@@ -575,5 +529,5 @@ logger:
 
 **Template**: Compleo eBox Professional  
 **Version**: 0.5.0  
-**Status**: Production Ready  
+**Status**: Beta Version - Ready for Testing  
 **Compatibility**: Home Assistant 2023.8+

@@ -7,9 +7,8 @@
 3. [🚀 New in Version 0.5.0](#-new-in-version-050)
 4. [🔧 Template Features](#-template-features)
 5. [⚙️ Dynamic Configuration](#-dynamic-configuration)
-6. [🌍 Internationalization](#-internationalization)
-7. [🔢 Float Data Types](#-float-data-types)
-8. [🔧 Services & Diagnostics](#-services--diagnostics)
+6. [🔢 Float Data Types](#-float-data-types)
+7. [🔧 Services & Diagnostics](#-services--diagnostics)
 9. [📋 Register Mapping](#-register-mapping)
 10. [🏗️ Setup Instructions](#-setup-instructions)
 11. [📊 Usage Examples](#-usage-examples)
@@ -20,7 +19,7 @@
 
 ## Overview
 
-The Sungrow SHx Series template provides comprehensive support for Sungrow SHx hybrid inverters. This **production-ready** template includes all sensors, controls, calculated values, and advanced features needed for monitoring and controlling solar energy systems.
+The Sungrow SHx Series template provides comprehensive support for Sungrow SHx hybrid inverters. This **beta version** template includes all sensors, controls, calculated values, and advanced features needed for monitoring and controlling solar energy systems.
 
 ## Device Information
 
@@ -29,7 +28,7 @@ The Sungrow SHx Series template provides comprehensive support for Sungrow SHx h
 - **Type**: Solar Hybrid Inverter
 - **Protocol**: Modbus TCP
 - **Features**: Battery management, MPPT tracking, grid interaction, load management
-- **Status**: Production Ready
+- **Status**: Beta Version - Ready for Testing
 
 ## 🚀 New in Version 0.5.0
 
@@ -41,11 +40,7 @@ The Sungrow SHx Series template provides comprehensive support for Sungrow SHx h
 - **Firmware version compatibility** with sensor replacements
 - **Connection type filtering** (LAN/WINET register availability)
 
-### 🌍 Internationalization
-- **German and English translations** for all ConfigFlow fields
-- **Dynamic field descriptions** loaded from JSON translation files
-- **Asynchronous translation loading** to avoid blocking event loop
-- **Improved user experience** with localized interface
+
 
 ### 🔢 Float Data Type Support
 - **IEEE 754 32-bit** (float32) floating-point conversion
@@ -186,41 +181,6 @@ mppt_count: 2                # 1-3 MPPT trackers
 battery_enabled: true        # Battery support
 firmware_version: "SAPPHIRE-H_03011.95.01"
 connection_type: "LAN"       # LAN or WINET
-```
-
-## 🌍 Internationalization
-
-### Supported Languages
-- **English** (default)
-- **German** (Deutsch)
-
-### Dynamic Field Descriptions
-The template provides localized field descriptions for all configuration options:
-
-#### English Configuration
-```yaml
-config:
-  step:
-    device_config:
-      data:
-        phases: "Number of phases (1 or 3)"
-        mppt_count: "Number of MPPT trackers"
-        battery_enabled: "Battery support enabled"
-        firmware_version: "Firmware version"
-        connection_type: "Connection type"
-```
-
-#### German Configuration
-```yaml
-config:
-  step:
-    device_config:
-      data:
-        phases: "Anzahl Phasen (1 oder 3)"
-        mppt_count: "Anzahl MPPT-Tracker"
-        battery_enabled: "Batterie-Unterstützung aktiviert"
-        firmware_version: "Firmware-Version"
-        connection_type: "Verbindungstyp"
 ```
 
 ## 🔢 Float Data Types
@@ -580,7 +540,7 @@ logger:
 
 ### Version Information
 - **Current Version**: 0.5.0
-- **Status**: Production Ready
+- **Status**: Beta Version - Ready for Testing
 - **Last Updated**: January 2025
 - **Maintainer**: [TCzerny](https://github.com/TCzerny)
 
@@ -588,5 +548,5 @@ logger:
 
 **Template**: Sungrow SHx Series  
 **Version**: 0.5.0  
-**Status**: Production Ready  
+**Status**: Beta Version - Ready for Testing  
 **Compatibility**: Home Assistant 2023.8+
