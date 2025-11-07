@@ -216,8 +216,9 @@ This section contains all entities that will be created by this template, includ
 
 ## 🔗 Related Documentation
 
-- **[Main README](../../README.md)** - Project overview
-- **[GitHub Wiki](https://github.com/TCzerny/ha-modbus-manager/wiki)** - Additional documentation
+- **[Home](Home)** - Main documentation
+- **[Creating Templates](Creating-Templates)** - Guide for creating new templates
+- **[Main Repository](https://github.com/TCzerny/ha-modbus-manager)** - Source code and full documentation
 
 ## 🙏 Acknowledgments
 

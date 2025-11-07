@@ -25,13 +25,18 @@ A template-based Modbus integration for Home Assistant that simplifies connectin
 
 ## 📚 Documentation
 
-- **[Template Documentation](docs/README_Template.md)**: Complete guide for creating templates
-- **[Device Templates](docs/)**: Device-specific documentation
+- **[Creating Templates](Creating-Templates)**: Complete guide for creating new device templates
+- **[Sungrow SHx Dynamic](Sungrow-SHx-Dynamic)**: SHx inverter template documentation
+- **[Sungrow SG Dynamic](Sungrow-SG-Dynamic)**: SG inverter template documentation
+- **[Compleo eBox Professional](Compleo-eBox-Professional)**: EV charger template documentation
 - **[CHANGELOG](https://github.com/TCzerny/ha-modbus-manager/blob/main/CHANGELOG.md)**: Release history
+- **[Full Template Documentation](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_Template.md)**: Detailed template reference
 
 ## 🤝 Contributing
 
 We welcome contributions! See [CONTRIBUTING.md](https://github.com/TCzerny/ha-modbus-manager/blob/main/CONTRIBUTING.md) for guidelines.
+
+**Want to add support for a new device?** Check out our [Creating Templates](Creating-Templates) guide!
 
 ## 📞 Support
 
