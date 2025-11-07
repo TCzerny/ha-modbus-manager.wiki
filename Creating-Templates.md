@@ -307,7 +307,7 @@ calculated:
   - name: "Total Power"
     unique_id: "total_power"
     type: "sensor"
-    state: "{{ float(states('sensor.{PREFIX}_power_1'), 0) + float(states('sensor.{PREFIX}_power_2'), 0) }}"
+    state: "{{ (states('sensor.{PREFIX}_power_1') | float(0)) + (states('sensor.{PREFIX}_power_2') | float(0)) }}"
     unit_of_measurement: "W"
     device_class: power
     state_class: measurement
@@ -321,7 +321,7 @@ calculated:
     unique_id: "grid_import_power"
     type: "sensor"
     state: >-
-      {% set grid_power = float(states('sensor.{PREFIX}_grid_power'), 0) %}
+      {% set grid_power = states('sensor.{PREFIX}_grid_power') | float(0) %}
       {% if grid_power > 0 %}
         {{ grid_power }}
       {% else %}
@@ -340,7 +340,7 @@ calculated:
     type: "sensor"
     availability: >-
       {{ not is_state('sensor.{PREFIX}_base_sensor', 'unavailable') }}
-    state: "{{ float(states('sensor.{PREFIX}_base_sensor'), 0) }}"
+    state: "{{ states('sensor.{PREFIX}_base_sensor') | float(0) }}"
 ```
 
 ## 🔄 Dynamic Configuration
