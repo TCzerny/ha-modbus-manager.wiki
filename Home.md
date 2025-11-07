@@ -26,6 +26,7 @@ A template-based Modbus integration for Home Assistant that simplifies connectin
 ## 📚 Documentation
 
 - **[Creating Templates](Creating-Templates)**: Complete guide for creating new device templates
+- **[Services](Services)**: Available services and how to use them
 - **[Sungrow SHx Dynamic](Sungrow-SHx-Dynamic)**: SHx inverter template documentation
 - **[Sungrow SG Dynamic](Sungrow-SG-Dynamic)**: SG inverter template documentation
 - **[Compleo eBox Professional](Compleo-eBox-Professional)**: EV charger template documentation

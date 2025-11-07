@@ -24,9 +24,9 @@ The **Compleo eBox Professional Template** provides complete integration for Com
 | Version | Description | Features |
 |---------|-------------|----------|
 | **1.3.38** | Basic functionality | All core features (current, status, controls) |
-| **2.0.35** | Enhanced features | Includes voltage sensors and current meter reading |
+| **2.0.35** | Enhanced features | Includes voltage sensors and energy meter reading |
 
-**Important:** Voltage sensors and current meter reading are only available with firmware version **2.0.34** or higher. If you select firmware version 1.3.38, these sensors will be automatically filtered out.
+**Important:** Voltage sensors and energy meter reading are only available with firmware version **2.0.35** or higher. If you select firmware version 1.3.38, these sensors will be automatically filtered out.
 
 ### Example Configuration
 
@@ -58,7 +58,7 @@ unit_id: 1
 - **Phase A Voltage**: Voltage on phase A (V) ⚠️ *Requires firmware 2.0.34+*
 - **Phase B Voltage**: Voltage on phase B (V) ⚠️ *Requires firmware 2.0.34+*
 - **Phase C Voltage**: Voltage on phase C (V) ⚠️ *Requires firmware 2.0.34+*
-- **Current Meter Reading**: Total current meter reading (A) ⚠️ *Requires firmware 2.0.34+*
+- **Energy Meter Reading**: Total energy meter reading (kWh) ⚠️ *Requires firmware 2.0.35+*
 - **Grid Frequency**: AC frequency (Hz)
 
 #### 🔋 Battery Information
