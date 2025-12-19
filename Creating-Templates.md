@@ -341,7 +341,59 @@ calculated:
     availability: >-
       {{ not is_state('sensor.{PREFIX}_base_sensor', 'unavailable') }}
     state: "{{ states('sensor.{PREFIX}_base_sensor') | float(0) }}"
+    unit_of_measurement: "W"
+    device_class: "power"
+    state_class: measurement
 ```
+
+### String Values and Precision Control
+
+**Important:** If a calculated sensor returns a string value (e.g., "Cell Position 520 (3.3500 V)"), do NOT use `state_class: measurement` as this will cause validation errors. The system automatically removes `suggested_display_precision` for string values.
+
+```yaml
+calculated:
+  - name: "Cell Position Info"
+    unique_id: "cell_position_info"
+    type: "sensor"
+    state: >-
+      {% set pos = states('sensor.{PREFIX}_cell_position') | int(0) %}
+      {% set voltage = states('sensor.{PREFIX}_cell_voltage') | float(0) %}
+      {% if pos > 0 and voltage > 0 %}
+        Cell Position {{ pos }} ({{ "%.4f" | format(voltage) }} V)
+      {% else %}
+        Unknown
+      {% endif %}
+    # Note: No state_class for string values
+    # No precision needed for string values
+```
+
+**For numeric calculated sensors**, you can optionally specify `precision` to control decimal places:
+
+```yaml
+calculated:
+  - name: "Efficiency"
+    unique_id: "efficiency"
+    type: "sensor"
+    state: "{{ (states('sensor.{PREFIX}_output') | float(0) / states('sensor.{PREFIX}_input') | float(1) * 100) | round(2) }}"
+    unit_of_measurement: "%"
+    device_class: "power_factor"
+    state_class: measurement
+    precision: 2  # Optional: Controls decimal places (defaults to 5 if not specified)
+```
+
+### Calculated Sensor Field Descriptions
+
+- **`name`**: Display name
+- **`unique_id`**: Unique identifier
+- **`type`**: `"sensor"` or `"binary_sensor"`
+- **`state`**: Jinja2 template expression (use `{PREFIX}` placeholder)
+- **`unit_of_measurement`**: Unit for sensor type
+- **`device_class`**: Home Assistant device class
+- **`state_class`**: State class for sensor type (should NOT be used for string values)
+- **`precision`**: Decimal places for display (optional, only for numeric values)
+- **`icon`**: Material Design Icon name
+- **`group`**: Group identifier
+- **`availability`**: Optional Jinja2 template for entity availability
 
 ## 🔄 Dynamic Configuration
 
