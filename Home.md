@@ -10,6 +10,12 @@ A template-based Modbus integration for Home Assistant that simplifies connectin
 4. **Configure**: Enter connection parameters (IP, port, slave ID)
 5. **Done**: Entities are automatically created
 
+## 🆔 Entity ID Handling
+
+- `unique_id` always includes the device prefix.
+- `default_entity_id` is optional and defaults to `unique_id` if not set.
+- If `default_entity_id` is set in a template, the entity will be created with that exact `entity_id`.
+
 ## 📋 Requirements
 
 - Home Assistant 2025.1.0+

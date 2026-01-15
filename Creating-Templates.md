@@ -43,6 +43,7 @@ dynamic_config:
 sensors:
   - name: "Sensor Name"
     unique_id: "sensor_id"
+    default_entity_id: "sensor_id"  # Optional: force entity_id
     address: 40001
     input_type: input
     data_type: uint16
@@ -52,6 +53,8 @@ sensors:
 controls:
   - type: "number"
     name: "Control Name"
+    unique_id: "control_id"
+    default_entity_id: "control_id"  # Optional: force entity_id
     address: 40002
     # ... more fields
 
@@ -109,6 +112,7 @@ Every sensor **must** have:
 sensors:
   - name: "Device Temperature"
     unique_id: "device_temperature"
+    default_entity_id: "device_temperature"
     address: 40001
     input_type: input
     data_type: int16
@@ -195,6 +199,7 @@ controls:
   - type: "number"
     name: "Max Power"
     unique_id: "max_power"
+    default_entity_id: "max_power"
     address: 40002
     input_type: holding
     data_type: uint16
@@ -217,6 +222,7 @@ controls:
   - type: "select"
     name: "Operating Mode"
     unique_id: "operating_mode"
+    default_entity_id: "operating_mode"
     address: 40003
     input_type: holding
     data_type: uint16
@@ -237,6 +243,7 @@ controls:
   - type: "switch"
     name: "Enable Feature"
     unique_id: "enable_feature"
+    default_entity_id: "enable_feature"
     address: 40004
     input_type: holding
     data_type: uint16
@@ -271,6 +278,7 @@ controls:
   - type: "button"
     name: "Reset Error"
     unique_id: "reset_error"
+    default_entity_id: "reset_error"
     address: 40006
     input_type: holding
     data_type: uint16
@@ -287,6 +295,7 @@ controls:
   - type: "text"
     name: "Device Name"
     unique_id: "device_name"
+    default_entity_id: "device_name"
     address: 40007
     input_type: holding
     data_type: string
@@ -306,6 +315,7 @@ Calculated sensors use Jinja2 templates to derive values from other entities.
 calculated:
   - name: "Total Power"
     unique_id: "total_power"
+    default_entity_id: "total_power"
     type: "sensor"
     state: "{{ (states('sensor.{PREFIX}_power_1') | float(0)) + (states('sensor.{PREFIX}_power_2') | float(0)) }}"
     unit_of_measurement: "W"
@@ -319,6 +329,7 @@ calculated:
 calculated:
   - name: "Grid Import Power"
     unique_id: "grid_import_power"
+    default_entity_id: "grid_import_power"
     type: "sensor"
     state: >-
       {% set grid_power = states('sensor.{PREFIX}_grid_power') | float(0) %}
@@ -337,6 +348,7 @@ calculated:
 calculated:
   - name: "Calculated Sensor"
     unique_id: "calculated_sensor"
+    default_entity_id: "calculated_sensor"
     type: "sensor"
     availability: >-
       {{ not is_state('sensor.{PREFIX}_base_sensor', 'unavailable') }}
@@ -373,6 +385,7 @@ calculated:
 calculated:
   - name: "Efficiency"
     unique_id: "efficiency"
+    default_entity_id: "efficiency"
     type: "sensor"
     state: "{{ (states('sensor.{PREFIX}_output') | float(0) / states('sensor.{PREFIX}_input') | float(1) * 100) | round(2) }}"
     unit_of_measurement: "%"
@@ -385,6 +398,7 @@ calculated:
 
 - **`name`**: Display name
 - **`unique_id`**: Unique identifier
+- **`default_entity_id`**: Optional entity_id override (defaults to unique_id)
 - **`type`**: `"sensor"` or `"binary_sensor"`
 - **`state`**: Jinja2 template expression (use `{PREFIX}` placeholder)
 - **`unit_of_measurement`**: Unit for sensor type
