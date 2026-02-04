@@ -26,8 +26,10 @@ A template-based Modbus integration for Home Assistant that simplifies connectin
 
 - **Sungrow SHx Series**: All 36 SHx models with dynamic configuration
 - **Sungrow SG Series**: Model selection for SG inverters
-- **Compleo eBox Professional**: EV charger integration
+- **Sungrow iHomeManager EMS**: Separate iHomeManager energy management template
 - **Sungrow SBR Battery**: Battery system template
+- **Solvis SC2/SC3**: Heating controller template
+- **Compleo eBox Professional**: EV charger integration
 
 ## 📚 Documentation
 
@@ -35,6 +37,9 @@ A template-based Modbus integration for Home Assistant that simplifies connectin
 - **[Services](Services)**: Available services and how to use them
 - **[Sungrow SHx Dynamic](Sungrow-SHx-Dynamic)**: SHx inverter template documentation
 - **[Sungrow SG Dynamic](Sungrow-SG-Dynamic)**: SG inverter template documentation
+- **[Sungrow iHomeManager](Sungrow-iHomeManager)**: iHomeManager template documentation
+- **[Sungrow SBR Battery](Sungrow-SBR-Battery)**: SBR battery template documentation
+- **[Solvis SC3](Solvis-SC3)**: Solvis SC2/SC3 template documentation
 - **[Compleo eBox Professional](Compleo-eBox-Professional)**: EV charger template documentation
 - **[CHANGELOG](https://github.com/TCzerny/ha-modbus-manager/blob/main/CHANGELOG.md)**: Release history
 - **[Full Template Documentation](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_Template.md)**: Detailed template reference
