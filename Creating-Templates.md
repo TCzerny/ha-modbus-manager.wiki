@@ -66,6 +66,41 @@ calculated:
     state: "{{ ... }}"
 ```
 
+## ⚙️ Dynamic Configuration Tips
+
+### Battery Flow Trigger
+
+If a template defines `dynamic_config.battery_config`, the configuration flow
+shows a dedicated battery step. The UI decides the final value and stores it as
+`none`, `other`, or the selected battery template name. Template authors should
+use `battery_config` only to enable the flow, not to drive user selection.
+
+```yaml
+dynamic_config:
+  battery_config:
+    description: "Battery configuration"
+    options: ["none", "sbr_battery"]
+    default: "none"
+```
+
+### Model Selection Requirement
+
+If `dynamic_config.valid_models` exists, `selected_model` becomes a required
+field in the config/options flow. Use `selected_model` in conditions to target
+model-specific entities.
+
+```yaml
+dynamic_config:
+  valid_models:
+    "SG10RT": {phases: 3, mppt_count: 2, string_count: 2}
+    "SG12RT": {phases: 3, mppt_count: 2, string_count: 2}
+```
+
+### Unique IDs and Prefixing
+
+`unique_id` values should not include a device prefix. The integration adds the
+configured prefix automatically.
+
 ## 📝 Required Template Header
 
 Every template **must** include these fields:
@@ -212,6 +247,13 @@ controls:
     scale: 1
     scan_interval: 30
 ```
+
+## ✅ Best Practices
+
+- Keep `unique_id` stable and free of device prefixes.
+- Use `condition` filters for model-specific registers instead of separate templates.
+- Prefer `default_entity_id` only when a stable entity name is required.
+- Document register sources and scaling in comments for long-term maintenance.
 
 ### Select Control
 
