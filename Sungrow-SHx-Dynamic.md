@@ -31,13 +31,14 @@ The template supports **all 36** following Sungrow SHx models:
 
 | Parameter | Options | Default | Description |
 |-----------|----------|---------|-------------|
-| **Phases** | 1, 3 | 1 | Number of phases (1-phase or 3-phase) |
-| **MPPT** | 1, 2, 3 | 1 | Number of MPPT trackers |
-| **Battery** | true, false | false | Battery support enabled |
-| **Firmware** | String | "SAPPHIRE-H_03011.95.01" | Firmware version (e.g. "SAPPHIRE-H_03011.95.01") |
-| **Strings** | 1-24 | 1 | Number of PV strings |
+| **Model** | See list above | Required | Inverter model selection |
+| **Phases** | 1, 3 | Auto | Number of phases (auto-detected from model) |
+| **MPPT** | 1, 2, 3 | Auto | Number of MPPT trackers (auto-detected from model) |
+| **Battery** | none, standard_battery, sbr_battery | none | Battery configuration |
+| **Meter Type** | DTSU666, DTSU666-20 | DTSU666 | Meter type connected to inverter |
+| **Firmware** | String | "03011.95.01" | Firmware version (e.g. "03011.95.01") |
+| **Strings** | 1-24 | Auto | Number of PV strings (auto-detected from model) |
 | **Connection** | LAN, WINET | LAN | Connection type |
-| **Meter Type** | DTSU666, DTSU666-20, iHomeManager | DTSU666 | Grid meter type (DTSU666 standard, DTSU666-20 dual-channel, iHomeManager EMS) ⚠️ **BETA**: iHomeManager support requires end-user testing |
 
 ### 🔄 Automatic Filtering
 
@@ -51,8 +52,14 @@ The template supports **all 36** following Sungrow SHx models:
 - **MPPT 3:** All MPPT1, MPPT2, MPPT3 registers
 
 #### **Battery Filtering**
-- **Battery disabled:** No battery registers
-- **Battery enabled:** All battery registers + backup power
+- **Battery none:** No battery registers
+- **Battery standard_battery:** Inverter battery registers only
+- **Battery sbr_battery:** Inverter battery registers + SBR battery template entities
+
+#### **Meter Type Filtering**
+- **DTSU666:** Standard single-channel meter (registers 5600-5606)
+- **DTSU666-20:** Dual-channel meter with Channel 2 support (registers 5600-5606 + 13199-13205)
+- **Note:** iHomeManager is now a separate template (`sungrow_ihomemanager.yaml`) and should not be selected here
 
 #### **Connection Filtering**
 - **LAN:** All registers available
@@ -95,15 +102,12 @@ The template supports **all 36** following Sungrow SHx models:
 - **Daily/Total Battery Charge/Discharge** - Battery charge cycles
 
 ### 🎛️ Meter Data (Grid Monitoring)
-- **Meter Active Power** - Grid active power
-- **Meter Phase Power** - Phase-specific power
+- **Meter Active Power** - Grid active power (DTSU666/DTSU666-20)
+- **Meter Phase Power** - Phase-specific power (DTSU666/DTSU666-20, 3-phase only)
 - **Meter Voltage/Current** - Grid voltage and current
 - **Grid Frequency** - Grid frequency
-- **Meter Type Support**:
-  - **DTSU666**: Standard single-channel meter (registers 5600-5606)
-  - **DTSU666-20**: Dual-channel meter with Channel 2 support (registers 5600-5606 + 13199-13205)
-  - **iHomeManager**: iHomeManager EMS with different register addresses (8156, 8558-8562, scale: 10)
-    - ⚠️ **BETA**: iHomeManager support is in beta testing and requires end-user testing. Please report any issues you encounter.
+- **Meter Channel 2** - Channel 2 power data (DTSU666-20 dual-channel meter only)
+  - **Note:** iHomeManager meter support is now provided by the separate `sungrow_ihomemanager.yaml` template
 
 ### 📈 Statistical Data (LAN only)
 - **Monthly PV Generation** - Monthly PV generation (12 months)
@@ -229,6 +233,12 @@ This section contains all entities that will be created by this template, includ
 | 5602 | Meter phase A active power raw | meter_phase_a_active_power_raw |
 | 5604 | Meter phase B active power raw | meter_phase_b_active_power_raw |
 | 5606 | Meter phase C active power raw | meter_phase_c_active_power_raw |
+| 13199 | Meter Channel 2 Total Active Power raw (DTSU666-20 only) | meter_channel_2_total_active_power_raw |
+| 13201 | Meter Channel 2 Phase A Active Power raw (DTSU666-20 only) | meter_channel_2_phase_a_active_power_raw |
+| 13203 | Meter Channel 2 Phase B Active Power raw (DTSU666-20 only) | meter_channel_2_phase_b_active_power_raw |
+| 13205 | Meter Channel 2 Phase C Active Power raw (DTSU666-20 only) | meter_channel_2_phase_c_active_power_raw |
+| 13249 | Inverter Firmware Information | inverter_firmware_info |
+| 13264 | Communication Module Firmware Information | communication_module_firmware_info |
 | 5627 | BDC rated power | bdc_rated_power |
 | 5634 | BMS max. charging current | bms_max_charging_current |
 | 5635 | BMS max. discharging current | bms_max_discharging_current |
@@ -323,7 +333,11 @@ This section contains all entities that will be created by this template, includ
 | 13045 | Total exported energy | total_exported_energy |
 | 30229 | Global mpp scan manual raw | global_mpp_scan_manual_raw |
 
-**Note:** Monthly and yearly statistical sensors are only available with LAN connection. Battery-related sensors are only available when battery is enabled.
+**Note:**
+- Monthly and yearly statistical sensors are only available with LAN connection
+- Battery-related sensors are only available when battery is enabled
+- Meter Channel 2 sensors (13199-13205) are only available when meter_type is set to "DTSU666-20"
+- **iHomeManager is now a separate template** (`sungrow_ihomemanager.yaml`) - do not use meter_type "iHomeManager" with this template
 
 ### Controls (Read/Write)
 
@@ -372,6 +386,10 @@ This section contains all entities that will be created by this template, includ
 | - | Meter Phase A Active Power | meter_phase_a_active_power |
 | - | Meter Phase B Active Power | meter_phase_b_active_power |
 | - | Meter Phase C Active Power | meter_phase_c_active_power |
+| - | Meter Channel 2 Total Active Power (DTSU666-20 only) | meter_channel_2_total_active_power |
+| - | Meter Channel 2 Phase A Active Power (DTSU666-20 only) | meter_channel_2_phase_a_active_power |
+| - | Meter Channel 2 Phase B Active Power (DTSU666-20 only) | meter_channel_2_phase_b_active_power |
+| - | Meter Channel 2 Phase C Active Power (DTSU666-20 only) | meter_channel_2_phase_c_active_power |
 
 #### Battery Power Calculations
 | Address | Name | Unique ID |
@@ -462,114 +480,6 @@ This section contains all entities that will be created by this template, includ
 
 **Note:** Address "-" indicates that the entity is calculated or derived from other entities and does not have a direct Modbus register address.
 
-### iHomeManager-Specific Sensors (Input Registers)
-
-⚠️ **BETA**: iHomeManager support is in beta testing and requires end-user testing. Please report any issues you encounter.
-
-When `meter_type` is set to `"iHomeManager"`, the following additional sensors are available:
-
-#### Device Information
-| Address | Name | Unique ID | Data Type | Scale | Unit |
-|---------|------|-----------|-----------|-------|------|
-| 7999 | iHomeManager device type code | ihm_device_type_code | uint16 | 1 | - |
-| 8000 | iHomeManager protocol number | ihm_protocol_number | uint32 | 1 | - |
-| 8002 | iHomeManager protocol version | ihm_protocol_version | uint32 | 1 | - |
-| 8004 | iHomeManager total devices connected | ihm_total_devices_connected | uint16 | 1 | - |
-| 8005 | iHomeManager devices in fault | ihm_devices_in_fault | uint16 | 1 | - |
-
-#### System Capacity
-| Address | Name | Unique ID | Data Type | Scale | Unit |
-|---------|------|-----------|-----------|-------|------|
-| 8144 | iHomeManager total nominal active power | ihm_total_nominal_active_power | uint32 | 0.1 | kW |
-| 8146 | iHomeManager total battery rated capacity | ihm_total_battery_rated_capacity | uint32 | 0.1 | kWh |
-
-#### Battery Limits
-| Address | Name | Unique ID | Data Type | Scale | Unit |
-|---------|------|-----------|-----------|-------|------|
-| 8148 | iHomeManager battery charge discharge limit | ihm_battery_charge_discharge_limit | uint32 | 0.1 | kW |
-| 8150 | iHomeManager battery max charge power | ihm_battery_max_charge_power | uint16 | 0.1 | kW |
-| 8151 | iHomeManager battery min charge power | ihm_battery_min_charge_power | uint16 | 0.1 | kW |
-| 8152 | iHomeManager battery max discharge power | ihm_battery_max_discharge_power | uint16 | 0.1 | kW |
-| 8153 | iHomeManager battery min discharge power | ihm_battery_min_discharge_power | uint16 | 0.1 | kW |
-
-#### Real-Time Power
-| Address | Name | Unique ID | Data Type | Scale | Unit |
-|---------|------|-----------|-----------|-------|------|
-| 8154 | iHomeManager total active power | ihm_total_active_power | int32 | 10 | W |
-| 8158 | Load power | load_power | int32 | 10 | W |
-| 8160 | Battery power | battery_power | int32 | 10 | W |
-
-#### Battery State
-| Address | Name | Unique ID | Data Type | Scale | Unit |
-|---------|------|-----------|-----------|-------|------|
-| 8162 | Battery level | battery_level | uint16 | 0.1 | % |
-
-#### Energy Totals
-| Address | Name | Unique ID | Data Type | Scale | Unit |
-|---------|------|-----------|-----------|-------|------|
-| 8175 | iHomeManager grid import energy | ihm_grid_import_energy | uint32 | 0.1 | kWh |
-| 8177 | iHomeManager grid export energy | ihm_grid_export_energy | uint32 | 0.1 | kWh |
-
-#### Grid Meter Channel 1
-| Address | Name | Unique ID | Data Type | Scale | Unit |
-|---------|------|-----------|-----------|-------|------|
-| 8156 | Meter active power raw | meter_active_power_raw | int32 | 10 | W |
-| 8553 | iHomeManager output type raw | ihm_output_type_raw | uint16 | 1 | - |
-| 8554 | iHomeManager phase A voltage | ihm_phase_a_voltage | uint16 | 0.1 | V |
-| 8555 | iHomeManager phase B voltage | ihm_phase_b_voltage | uint16 | 0.1 | V |
-| 8556 | iHomeManager phase C voltage | ihm_phase_c_voltage | uint16 | 0.1 | V |
-| 8557 | Grid frequency | grid_frequency | uint16 | 0.1 | Hz |
-| 8558 | Meter phase A active power raw | meter_phase_a_active_power_raw | uint32 | 1 | W |
-| 8560 | Meter phase B active power raw | meter_phase_b_active_power_raw | uint32 | 1 | W |
-| 8562 | Meter phase C active power raw | meter_phase_c_active_power_raw | uint32 | 1 | W |
-
-#### Grid Meter Channel 2
-| Address | Name | Unique ID | Data Type | Scale | Unit |
-|---------|------|-----------|-----------|-------|------|
-| 8564 | iHomeManager phase A voltage ch2 | ihm_phase_a_voltage_ch2 | uint16 | 0.1 | V |
-| 8565 | iHomeManager phase B voltage ch2 | ihm_phase_b_voltage_ch2 | uint16 | 0.1 | V |
-| 8566 | iHomeManager phase C voltage ch2 | ihm_phase_c_voltage_ch2 | uint16 | 0.1 | V |
-| 8567 | iHomeManager grid frequency ch2 | ihm_grid_frequency_ch2 | uint16 | 0.1 | Hz |
-| 8568 | iHomeManager phase A active power ch2 | ihm_phase_a_active_power_ch2 | uint32 | 1 | W |
-| 8570 | iHomeManager phase B active power ch2 | ihm_phase_b_active_power_ch2 | uint32 | 1 | W |
-| 8572 | iHomeManager phase C active power ch2 | ihm_phase_c_active_power_ch2 | uint32 | 1 | W |
-
-#### Charger Status
-| Address | Name | Unique ID | Data Type | Scale | Unit |
-|---------|------|-----------|-----------|-------|------|
-| 8551 | iHomeManager charger status raw | ihm_charger_status_raw | uint16 | 1 | - |
-
-### iHomeManager-Specific Controls (Holding Registers)
-
-⚠️ **BETA**: iHomeManager support is in beta testing and requires end-user testing. Please report any issues you encounter.
-
-When `meter_type` is set to `"iHomeManager"`, the following additional controls are available:
-
-#### EMS Settings
-| Address | Name | Unique ID | Type | Data Type | Options/Values |
-|---------|------|-----------|------|-----------|----------------|
-| 8023 | EMS Mode Selection | ems_mode_selection | select | uint16 | 0: Self-consumption, 1: Time-of-use, 2: Fixed charge/discharge, 3: External EMS, 4: VPP |
-| 8024 | Battery forced charge discharge cmd | battery_forced_charge_discharge_cmd | select | uint16 | 0: Auto, 1: Charge, 2: Discharge, 3: Standby |
-| 8025 | Battery forced charge discharge power | battery_forced_charge_discharge_power | number | uint32 | 0-100 kW (scale: 0.1) |
-| 8027 | Export Power Limit Mode | export_power_limit_mode | select | uint16 | 0: Disabled, 1: Absolute, 2: Percentage |
-| 8028 | Export Power Limit | export_power_limit | number | uint32 | 0-100 kW (scale: 0.1) |
-| 8030 | Export Power Limit Ratio | export_power_limit_ratio | number | int32 | 0-100 % (scale: 0.1) |
-| 8032 | External VPP Heartbeat | external_vpp_heartbeat | number | uint16 | 0-65535 s |
-| 8046 | Inverter Run Mode | inverter_run_mode | select | uint16 | 0: Off, 1: On |
-| 8047 | Charger Mode | charger_mode | select | uint16 | 0: Disabled, 1: Enabled |
-| 8048 | Charger Enable | charger_enable | switch | uint16 | 0: Disabled, 1: Enabled |
-| 8049 | Charger Grid Power Draw | charger_grid_power_draw | select | uint16 | 0: Disabled, 1: Enabled |
-| 8050 | Charger Power Limitation Enable | charger_power_limitation_enable | switch | uint16 | 0: Disabled, 1: Enabled |
-| 8051 | Charger Power Limit Percentage | charger_power_limit_percentage | number | uint16 | 0-100 % (scale: 0.1) |
-
-**Note:** All iHomeManager-specific registers are automatically filtered based on the `meter_type` configuration. When `meter_type` is set to `"DTSU666"` or `"DTSU666-20"`, iHomeManager registers are not loaded, and vice versa. This ensures only compatible registers are available for your specific meter configuration.
-
-**Important:** iHomeManager uses different register addresses and scales compared to DTSU666 meters:
-- **Total power**: Address 8156 (scale: 10) vs 5600 (scale: 1) for DTSU666
-- **Phase power**: Addresses 8558-8562 (scale: 1) vs 5602-5606 (scale: 1) for DTSU666
-- **Controls**: Different addresses (8023-8029) vs standard SHxRT addresses (13049-13099)
-- All iHomeManager power values use scale 10 (0.1W units) for input registers
-
 ## 🚀 Example Configurations
 
 ### 🔋 3-phase Hybrid Inverter (SH10RT)
@@ -651,37 +561,13 @@ Special thanks to the **photovoltaikforum.com** and **forum.iobroker.net** commu
 
 ## 📋 Version
 
-**Version:** 1.2.6
-**Last Update:** January 2026
+**Version:** 1.2.0
+**Last Update:** January 2025
 **Compatibility:** All 36 Sungrow SHx Models
 
 ### 🔄 Changelog
 
-#### Version 1.2.6 (January 2026)
-- ✨ **New: iHomeManager EMS Support** ⚠️ **BETA - Requires End-User Testing**
-  - Added `meter_type` dynamic configuration option with three options: `DTSU666`, `DTSU666-20`, `iHomeManager`
-  - **Note**: iHomeManager support is in beta testing. Please test thoroughly and report any issues you encounter.
-  - Added comprehensive iHomeManager-specific input registers:
-    - Device Information (device type code, protocol number/version, device status)
-    - System Capacity (nominal active power, battery rated capacity)
-    - Battery Limits (charge/discharge limits, min/max power)
-    - Real-Time Power (total active power, load power, battery power)
-    - Battery State (battery level)
-    - Energy Totals (grid import/export energy)
-    - Grid Meter Channels 1 & 2 (voltage, frequency, phase power)
-    - Charger Status
-  - Added iHomeManager-specific holding registers (controls):
-    - EMS Mode Selection (Timing, ON/OFF, Power optimization, Disabled)
-    - Charger Enable/Disable
-  - Implemented conditional loading based on `meter_type` to ensure only compatible registers are loaded
-  - Standardized `unique_id` and `name` fields for functionally equivalent registers across meter types
-  - Enhanced template_loader.py to support `AND` and `!=` operators in condition statements
-  - **Important:** iHomeManager uses different register addresses and scales compared to DTSU666 meters:
-    - Total power: Address 8156 (scale: 10) vs 5600 (scale: 1)
-    - Phase power: Addresses 8558-8562 (scale: 1) vs 5602-5606 (scale: 1)
-    - All power values use scale 10 (0.1W units) for iHomeManager
-
-#### Version 1.2.0 (December 2025)
+#### Version 1.2.0 (January 2025)
 - ✨ **New: Home Assistant Energy Dashboard Compatible Sensors**
   - Added `battery_charging_power_signed` - Positive when charging (for display)
   - Added `battery_discharging_power_signed` - Positive when discharging (HA convention)
