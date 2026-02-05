@@ -1,79 +1,206 @@
-# Creating Device Templates
+# Device Template Documentation
 
-This guide explains how to create new device templates for the Modbus Manager integration. Templates allow users to quickly integrate Modbus-compatible devices without manual YAML configuration.
+This document explains the structure and configuration options for Modbus Manager device templates.
 
-## 🎯 Why Create Templates?
+## Table of Contents
 
-Templates are the core of this integration. They provide:
-- **Quick Setup**: Users can add devices in minutes instead of hours
-- **Consistency**: Standardized configuration across all users
-- **Maintainability**: Centralized updates and improvements
-- **Community**: Share your work with the Home Assistant community
+1. [Template Header](#template-header)
+2. [Dynamic Configuration](#dynamic-configuration)
+3. [Sensors](#sensors)
+4. [Controls](#controls)
+5. [Binary Sensors](#binary-sensors)
+6. [Calculated Sensors](#calculated-sensors)
+7. [Value Processing](#value-processing)
+8. [Examples](#examples)
 
-## 🏭 What Devices Need Templates?
+---
 
-We actively seek templates for:
-- **Solar Inverters**: SMA, Fronius, Huawei, SolarEdge, Kostal, Growatt
-- **Heat Pumps**: Vaillant, Viessmann, Buderus, Bosch
-- **EV Chargers**: Wallbox, ABB, Schneider Electric, Tesla
-- **Battery Systems**: BYD, LG Chem, Tesla Powerwall, Sonnen
-- **Smart Meters**: Landis+Gyr, Kamstrup, Itron
-- **Industrial Equipment**: PLCs, HMIs, SCADA systems
+## Template Header
 
-## 📋 Template Structure Overview
-
-Every template is a YAML file with the following structure:
+Every template file must start with header information that identifies the device:
 
 ```yaml
-# Template Header (Required)
-name: "Device Name"
-version: 1.0.0
-description: "Device description"
-manufacturer: "Manufacturer Name"
-model: "Model Series"
+name: "Device Name"                    # Required: Display name
+version: 1                             # Required: Template version number
+description: "Device description"      # Optional: Detailed description
+manufacturer: "Manufacturer Name"      # Optional: Device manufacturer
+model: "Model Series"                  # Optional: Device model/series
+type: "device_type"                    # Device type (e.g., "PV_Hybrid_Inverter", "EV_charger")
+default_prefix: "device_prefix"        # Default prefix for entity IDs
+default_slave_id: 1                    # Default Modbus slave ID
+firmware_version: "1.0.0"             # Optional: Default firmware version
 
-# Dynamic Configuration (Optional)
-dynamic_config:
-  parameter_name:
-    description: "Parameter description"
-    options: [option1, option2]
-    default: option1
-
-# Sensors (Read-only)
-sensors:
-  - name: "Sensor Name"
-    unique_id: "sensor_id"
-    default_entity_id: "sensor_id"  # Optional: force entity_id
-    address: 40001
-    input_type: input
-    data_type: uint16
-    # ... more fields
-
-# Controls (Read/Write)
-controls:
-  - type: "number"
-    name: "Control Name"
-    unique_id: "control_id"
-    default_entity_id: "control_id"  # Optional: force entity_id
-    address: 40002
-    # ... more fields
-
-# Calculated Sensors (Optional)
-calculated:
-  - name: "Calculated Sensor"
-    unique_id: "calculated_id"
-    type: "sensor"
-    state: "{{ ... }}"
+# Available firmware versions for user selection during setup
+available_firmware_versions:
+  - "1.0.0"
+  - "1.1.18"
+  - "2.0.0"
+  - "Latest"
 ```
 
-## ⚙️ Dynamic Configuration Tips
+### Header Field Descriptions
 
-### Battery Flow Trigger
+- **`name`**: The display name shown in the Home Assistant configuration UI
+- **`version`**: Template version number (incremented when template is updated)
+- **`description`**: Extended description of the device and its capabilities
+- **`manufacturer`**: Company that produces the device
+- **`model`**: Specific model or model series
+- **`type`**: Device category (used for grouping and organization)
+- **`default_prefix`**: Prefix used for entity IDs (e.g., "SG" creates `sensor.sg_temperature`)
+- **`default_slave_id`**: Default Modbus slave/unit ID
+- **`firmware_version`**: Default firmware version if none specified
+- **`available_firmware_versions`**: List of firmware versions available for user selection during setup
 
-If a template defines `dynamic_config.battery_config`, the configuration flow
-shows a dedicated battery step. The UI decides the final value and stores it as
-`none`, `other`, or the selected battery template name. Template authors should
-use `battery_config` only to enable the flow, not to drive user selection.
+---
+
+## Dynamic Configuration
+
+Dynamic configuration allows templates to adapt based on user-selected parameters. This enables one template to support multiple device variants.
+
+```yaml
+dynamic_config:
+  # RECOMMENDED: Model-specific configuration using valid_models
+  # This is the preferred approach for device variants with different specifications
+  # When a model is selected, all values from that model are automatically added to dynamic_config
+  # and can be used throughout the template (e.g., in conditions, max_value placeholders, etc.)
+  valid_models:
+    "Model-A":
+      phases: 1
+      mppt_count: 2
+      string_count: 2
+      max_ac_output_power: 5000
+      max_current: 23
+      battery_enabled: false
+    "Model-B":
+      phases: 3
+      mppt_count: 2
+      string_count: 2
+      max_ac_output_power: 10000
+      max_current: 45
+      battery_enabled: true
+      max_charge_power: 6600
+      max_discharge_power: 6600
+
+  # Other configuration options (can be combined with valid_models)
+  connection_type:
+    description: "Connection type"
+    options: ["LAN", "WINET"]
+    default: "LAN"
+    sensor_availability:
+      lan_only_sensors:
+        - "monthly_pv_generation_01_january"
+        - "yearly_pv_generation_2023"
+      winet_only_sensors:
+        - "some_winet_sensor"
+
+  firmware_version:
+    description: "Firmware version string"
+    default: "1.0.0"
+    sensor_replacements:
+      battery_power_raw:
+        "2.0.0":
+          data_type: "int16"
+          scale: 1
+          description: "Battery power signed in firmware v2+"
+
+  battery_config:
+    description: "Battery configuration"
+    options: ["none", "sungrow_sbr_battery", "other"]
+    default: "none"
+```
+
+**How `valid_models` Works:**
+
+1. **Model Selection**: When `valid_models` is defined, users select a model during setup instead of configuring individual parameters
+2. **Automatic Value Injection**: All values from the selected model are automatically added to `dynamic_config` and available throughout the template
+3. **Template Usage**: Values can be used in:
+   - **Conditions**: `condition: "phases >= 3"` or `condition: "selected_model == 'Model-B'"`
+   - **Placeholders**: `max_value: "{{max_ac_output_power}}"` or `max_value: "{{max_charge_power * 0.5}}"`
+   - **Calculations**: Supports Jinja2 expressions like `{{max(max_charge_power, max_discharge_power)}}`
+4. **Value Replacement**: Placeholders like `{{max_ac_output_power}}` are replaced at runtime with the actual value from the selected model
+5. **No Duplication**: When using `valid_models`, you don't need to define `phases`, `mppt_count`, etc. separately - they come from the model configuration
+
+**Example Template Usage:**
+
+```yaml
+controls:
+  - type: "number"
+    name: "Export Power Limit"
+    unique_id: "export_power_limit"
+    address: 5010
+    input_type: "holding"
+    data_type: "uint16"
+    min_value: 0
+    max_value: "{{max_ac_output_power}}"  # Replaced with 5000 for Model-A, 10000 for Model-B
+    unit_of_measurement: "W"
+    group: "PV_control"
+
+sensors:
+  - name: "Power Phase 1"
+    unique_id: "power_phase_1"
+    address: 1000
+    condition: "phases >= 1"  # Uses phases value from selected model
+    # ... more config
+```
+
+### Dynamic Config Features
+
+1. **Model Selection (Recommended)**: Use `valid_models` for device variants with different specifications
+   - Users select a model during setup instead of configuring individual parameters
+   - All model values are automatically injected into `dynamic_config` and available throughout the template
+   - Values can be used in conditions, placeholders (e.g., `{{max_ac_output_power}}`), and calculations
+   - This is the **preferred approach** for templates supporting multiple device models
+2. **Option Selection**: User chooses from predefined options during setup (alternative to `valid_models` for simple configurations)
+3. **Sensor Filtering**: Sensors can be conditionally included/excluded based on configuration
+4. **Sensor Replacements**: Sensor parameters can change based on firmware version
+5. **Sensor Availability**: Sensors can be marked as available only for specific connection types
+6. **Battery Setup Step**: A dedicated battery flow is shown in the config flow
+   only when `dynamic_config.battery_config` is defined in the template. The UI
+   captures battery availability and selection (template or "other"). The
+   resulting `battery_config` value is stored as `none`, `other`, or the battery
+   template name (e.g., `sungrow_sbr_battery`).
+
+### Condition Filtering
+
+Use the `condition` field on sensors/controls/calculated/binary entities to include or skip them based on dynamic configuration.
+
+**Supported operators:**
+- `==`, `!=`, `>=`
+- `in`, `not in` for list checks
+- `and`, `or` for combining conditions
+
+**Examples:**
+```yaml
+# Model-specific control
+condition: "selected_model in [SG33CX, SG40CX, SG50CX]"
+
+# Exclude based on meter type (example)
+condition: "meter_type == 'DTSU666'"
+
+# Combined logic
+condition: "phases >= 3 and connection_type == 'LAN'"
+```
+
+**Notes:**
+- Conditions can use any field from `dynamic_config`.
+- `selected_model` is required when `valid_models` exist.
+- `battery_config` can be `none`, `other`, or a battery template name.
+
+### Unique IDs and Entity ID Handling
+
+- **`unique_id`**: Required field that uniquely identifies the entity
+  - Should not include a device prefix in the template
+  - The integration automatically adds the configured prefix (e.g., `SG`) to entity IDs
+  - Format: `prefix_unique_id` (e.g., `sg_average_voltage`)
+
+- **`default_entity_id`**: Optional field to force a specific entity_id
+  - If not set, it is automatically derived from `unique_id`
+  - If set, the entity will be created with that exact `entity_id`
+  - Useful for maintaining consistent entity IDs across template updates
+
+**Note**: When existing entities have different IDs, Home Assistant may keep the old IDs until the entity registry is manually cleaned up.
+
+### Example: Battery Flow Trigger
 
 ```yaml
 dynamic_config:
@@ -83,11 +210,10 @@ dynamic_config:
     default: "none"
 ```
 
-### Model Selection Requirement
+This enables the battery flow. The final `battery_config` value is set by the
+UI to `none`, `other`, or a template name, regardless of the options list.
 
-If `dynamic_config.valid_models` exists, `selected_model` becomes a required
-field in the config/options flow. Use `selected_model` in conditions to target
-model-specific entities.
+### Example: Model Selection
 
 ```yaml
 dynamic_config:
@@ -96,565 +222,531 @@ dynamic_config:
     "SG12RT": {phases: 3, mppt_count: 2, string_count: 2}
 ```
 
-### Unique IDs and Prefixing
+When `valid_models` exists, `selected_model` is required and can be used in
+`condition` expressions.
 
-`unique_id` values should not include a device prefix. The integration adds the
-configured prefix automatically.
+---
 
-## 📝 Required Template Header
+## Sensors
 
-Every template **must** include these fields:
+Sensors read data from Modbus registers and expose them as Home Assistant sensor entities.
 
-```yaml
-name: "Device Name"                    # Required: Display name in UI
-version: 1.0.0                        # Required: Template version
-description: "Device description"      # Optional but recommended
-manufacturer: "Manufacturer Name"      # Optional but recommended
-model: "Model Series"                  # Optional but recommended
-type: "device_type"                    # Optional: e.g., "PV_Hybrid_Inverter"
-default_prefix: "DEV"                  # Optional: Entity ID prefix
-default_slave_id: 1                    # Optional: Default Modbus slave ID
-```
-
-### Header Field Details
-
-- **`name`**: Shown in the Home Assistant configuration UI
-- **`version`**: Increment when template is updated (e.g., 1.0.0 → 1.1.0)
-- **`description`**: Brief description of device capabilities
-- **`manufacturer`**: Company that produces the device
-- **`model`**: Specific model or model series
-- **`type`**: Device category for grouping (e.g., "PV_Hybrid_Inverter", "ev_charger")
-- **`default_prefix`**: Prefix for entity IDs (e.g., "SG" creates `sensor.sg1_temperature`)
-- **`default_slave_id`**: Default Modbus slave/unit ID (usually 1)
-
-## 🔧 Sensors (Read-Only)
-
-Sensors read data from Modbus Input Registers (read-only) or Holding Registers (read-only access).
-
-### Required Sensor Fields
-
-Every sensor **must** have:
-- `name`: Human-readable name
-- `unique_id`: Unique identifier (no spaces, use underscores)
-- `address`: Modbus register address
-- `input_type`: `input` (Input Register) or `holding` (Holding Register)
-- `data_type`: `uint16`, `int16`, `uint32`, `int32`, `float32`, `string`
-- `scan_interval`: Update frequency in seconds
-
-### Basic Sensor Example
+### Basic Sensor Configuration
 
 ```yaml
 sensors:
-  - name: "Device Temperature"
-    unique_id: "device_temperature"
-    default_entity_id: "device_temperature"
-    address: 40001
-    input_type: input
-    data_type: int16
+  - name: "Temperature"
+    unique_id: "temperature"
+    address: 5007
+    input_type: "input"
+    data_type: "int16"
+    scan_interval: 10
     unit_of_measurement: "°C"
-    device_class: temperature
-    state_class: measurement
+    device_class: "temperature"
+    state_class: "measurement"
     scale: 0.1
-    precision: 1
-    scan_interval: 30
+    group: "PV_status"
+    icon: "mdi:thermometer"
 ```
 
-### Data Types and Scaling
+### Required Fields
 
-#### 16-bit Integers
-```yaml
-data_type: uint16    # Unsigned: 0 to 65535
-data_type: int16     # Signed: -32768 to 32767
-scale: 0.1           # Multiply raw value by 0.1
-```
+- **`name`**: Display name for the sensor (shown in Home Assistant)
+- **`unique_id`**: Unique identifier for the sensor (used for entity ID generation)
+- **`address`**: Modbus register address (0-based, matches Modbus protocol)
 
-#### 32-bit Integers (requires `count: 2`)
-```yaml
-data_type: uint32
-count: 2             # Read 2 registers
-swap: word           # Swap word order if needed
-scale: 1
-```
+### Optional Fields
 
-#### Floating Point (requires `count: 2`)
-```yaml
-data_type: float32
-count: 2
-swap: word
-scale: 1
-```
+#### Modbus Configuration
+- **`device_address`**: Optional different slave ID for this sensor (default: uses template default)
+- **`input_type`**: Register type - `"input"` (read-only) or `"holding"` (read/write)
+- **`data_type`**: Data type - `"uint16"`, `"int16"`, `"uint32"`, `"int32"`, `"float32"`, `"float64"`, `"string"`, `"boolean"`
+- **`count`**: Number of registers to read (default: 1, required for strings and 32/64-bit values)
+- **`scan_interval`**: Update interval in seconds (default: 30)
 
-#### Strings
-```yaml
-data_type: string
-count: 10            # Number of characters
-encoding: "utf-8"    # Character encoding
-```
+#### Value Processing
 
-### Common Device Classes
+- **`scale`**: Multiplier for numeric values (default: 1.0)
+- **`offset`**: Offset value added after scaling (default: 0.0)
+- **`precision`**: Decimal places for display (default: 1 for floats, 0 for integers)
+- **`multiplier`**: Alternative to scale (default: 1.0)
+- **`sum_scale`**: Sum multiple registers with scaling (advanced)
 
-```yaml
-# Power and Energy
-device_class: power
-state_class: measurement
-unit_of_measurement: "W"
+#### Bit Operations
 
-device_class: energy
-state_class: total_increasing
-unit_of_measurement: "kWh"
+- **`bitmask`**: Apply AND mask (e.g., `0xFF` for lower 8 bits)
+- **`bit_position`**: Extract single bit (0-31)
+- **`bit_range`**: Extract bit range `[start, end]`
+- **`bit_shift`**: Shift bits left (positive) or right (negative)
+- **`bit_rotate`**: Rotate bits left (positive) or right (negative)
+- **`bits`**: Legacy bit position field
 
-# Electrical
-device_class: voltage
-unit_of_measurement: "V"
+#### Byte Order (32/64-bit values)
 
-device_class: current
-unit_of_measurement: "A"
+- **`byte_order`**: `"big"` (default) or `"little"` endian
+- **`swap`**: Swap bytes within words (default: false)
 
-device_class: frequency
-unit_of_measurement: "Hz"
+#### String Configuration
 
-# Temperature and Battery
-device_class: temperature
-unit_of_measurement: "°C"
+- **`encoding`**: String encoding - `"utf-8"` (default), `"ascii"`, `"latin1"`
+- **`max_length`**: Maximum string length (None = unlimited)
 
-device_class: battery
-unit_of_measurement: "%"
-```
+#### Home Assistant Metadata
 
-## 🎛️ Controls (Read/Write)
+- **`unit_of_measurement`**: Unit string (e.g., "°C", "W", "V")
+- **`device_class`**: Home Assistant device class (e.g., `"temperature"`, `"power"`, `"voltage"`)
+- **`state_class`**: State class - `"measurement"`, `"total"`, `"total_increasing"`
+- **`icon`**: Material Design Icon name (e.g., `"mdi:thermometer"`)
+- **`group`**: Group identifier for organizing entities
+- **`entity_category`**: Category - `"diagnostic"`, `"config"` (optional)
 
-Controls allow users to write values to Modbus Holding Registers. Each control type has specific requirements.
+#### Value Mapping (see [Value Processing](#value-processing))
 
-### Number Control
+- **`map`**: Direct value-to-text mapping
+- **`flags`**: Bit-flag to text mapping (multiple can be active)
+- **`options`**: Dropdown options (for select entities)
 
-For numeric input with validation:
+---
+
+## Controls
+
+Controls are read/write entities that allow interaction with Modbus holding registers.
+
+### Control Types
+
+#### Number Control
 
 ```yaml
 controls:
   - type: "number"
-    name: "Max Power"
-    unique_id: "max_power"
-    default_entity_id: "max_power"
-    address: 40002
-    input_type: holding
-    data_type: uint16
-    unit_of_measurement: "W"
-    device_class: power
-    state_class: measurement
-    min_value: 0
-    max_value: 10000
-    step: 100
-    scale: 1
+    name: "Max Current"
+    unique_id: "max_current"
+    address: 1012
+    input_type: "holding"
+    data_type: "float32"
     scan_interval: 30
+    unit_of_measurement: "A"
+    device_class: "current"
+    state_class: "measurement"
+    min_value: 0
+    max_value: 32
+    step: 1
+    group: "EV_settings"
+    icon: "mdi:gauge"
 ```
 
-## ✅ Best Practices
-
-- Keep `unique_id` stable and free of device prefixes.
-- Use `condition` filters for model-specific registers instead of separate templates.
-- Prefer `default_entity_id` only when a stable entity name is required.
-- Document register sources and scaling in comments for long-term maintenance.
-
-### Select Control
-
-For dropdown selection with predefined options:
+#### Select Control
 
 ```yaml
 controls:
   - type: "select"
-    name: "Operating Mode"
-    unique_id: "operating_mode"
-    default_entity_id: "operating_mode"
-    address: 40003
-    input_type: holding
-    data_type: uint16
+    name: "Charging Mode"
+    unique_id: "charging_mode"
+    address: 2000
+    input_type: "holding"
+    data_type: "uint16"
     scan_interval: 30
     options:
-      0: "Auto"
-      1: "Manual"
-      2: "Scheduled"
-      3: "Disabled"
+      0: "Disabled"
+      1: "Slow"
+      2: "Normal"
+      3: "Fast"
+    group: "EV_settings"
 ```
 
-### Switch Control
-
-For on/off control. Supports custom values:
+#### Switch Control
 
 ```yaml
 controls:
   - type: "switch"
-    name: "Enable Feature"
-    unique_id: "enable_feature"
-    default_entity_id: "enable_feature"
-    address: 40004
-    input_type: holding
-    data_type: uint16
+    name: "Charging Enabled"
+    unique_id: "charging_enabled"
+    address: 2001
+    input_type: "holding"
+    data_type: "uint16"
     scan_interval: 30
-    write_value: 1           # Value written when turning ON
-    write_value_off: 0      # Value written when turning OFF
-    on_value: 1             # Optional: Value that represents ON (defaults to write_value)
-    off_value: 0            # Optional: Value that represents OFF (defaults to write_value_off)
+    write_value: 1      # Value written when turning switch ON
+    write_value_off: 0  # Value written when turning switch OFF
+    on_value: 1         # Optional: Value that represents ON state (defaults to write_value)
+    off_value: 0        # Optional: Value that represents OFF state (defaults to write_value_off)
+    group: "EV_settings"
 ```
 
-**Custom Switch Values (e.g., 0xAA/0x55):**
+**Switch Configuration Options:**
+- **`write_value`**: Value written to register when switch is turned ON (default: 1)
+- **`write_value_off`**: Value written to register when switch is turned OFF (default: 0)
+- **`on_value`**: (Optional) Value that represents ON state when reading register. If not specified, uses `write_value` as fallback
+- **`off_value`**: (Optional) Value that represents OFF state when reading register. If not specified, uses `write_value_off` as fallback
+
+**Example with custom values (0xAA/0x55):**
 ```yaml
 controls:
   - type: "switch"
-    name: "Forced Startup"
-    unique_id: "forced_startup"
-    address: 40005
-    input_type: holding
-    data_type: uint16
+    name: "Forced Startup Under Low SoC Standby"
+    unique_id: "forced_startup_under_low_soc_standby"
+    address: 13016
+    input_type: "holding"
+    data_type: "uint16"
     scan_interval: 30
-    write_value: 0xAA       # 170 - Enable
-    write_value_off: 0x55    # 85 - Disable
+    write_value: 0xAA      # 170 - Enable
+    write_value_off: 0x55  # 85 - Disable
     # on_value and off_value automatically use write_value/write_value_off
+    group: "PV_control"
 ```
 
-### Button Control
+**Note:** If `on_value` and `off_value` are not specified, they automatically default to `write_value` and `write_value_off` respectively. This simplifies configuration for most use cases where the written and read values are the same.
 
-For action triggers:
+#### Button Control
 
 ```yaml
 controls:
   - type: "button"
     name: "Reset Error"
     unique_id: "reset_error"
-    default_entity_id: "reset_error"
-    address: 40006
-    input_type: holding
-    data_type: uint16
-    write_value: 1234       # Value written when button pressed
+    address: 2002
+    input_type: "holding"
+    data_type: "uint16"
+    write_value: 1234
+    group: "EV_maintenance"
     icon: "mdi:refresh"
 ```
 
-### Text Control
-
-For string input/output:
+#### Text Control
 
 ```yaml
 controls:
   - type: "text"
     name: "Device Name"
     unique_id: "device_name"
-    default_entity_id: "device_name"
-    address: 40007
-    input_type: holding
-    data_type: string
-    count: 20               # Maximum string length
+    address: 3000
+    input_type: "holding"
+    data_type: "string"
+    count: 10
+    scan_interval: 600
     encoding: "utf-8"
     max_length: 20
-    scan_interval: 600
+    group: "EV_settings"
 ```
 
-## 🧮 Calculated Sensors
+### Control-Specific Fields
+
+- **Number**: `min_value`, `max_value`, `step`
+- **Select**: `options` (dictionary mapping values to labels)
+- **Switch**: `on_value`, `off_value` (values written when switching)
+- **Button**: `write_value` (value written when button pressed)
+- **Text**: `encoding`, `max_length`
+
+---
+
+## Binary Sensors
+
+Binary sensors can be defined in templates using calculated templates. They evaluate to `true`/`false` (or `on`/`off`).
+
+```yaml
+binary_sensors:
+  - name: "Cable Connected"
+    unique_id: "cable_connected"
+    type: "binary_sensor"
+    availability: >-
+      {{ not is_state('sensor.{PREFIX}_cable_status', 'unavailable') }}
+    state: >-
+      {{ states('sensor.{PREFIX}_cable_status') not in ['unavailable', 'unknown', 'no cable'] }}
+    device_class: "connectivity"
+    group: "EV_charging_status"
+    icon: "mdi:cable-data"
+```
+
+### Binary Sensor Fields
+
+- **`name`**: Display name
+- **`unique_id`**: Unique identifier
+- **`type`**: Must be `"binary_sensor"`
+- **`state`**: Jinja2 template expression that evaluates to boolean
+- **`availability`**: Optional Jinja2 template for entity availability
+- **`device_class`**: Home Assistant device class (e.g., `"connectivity"`, `"power"`, `"battery"`)
+- **`icon`**: Material Design Icon name
+- **`group`**: Group identifier
+
+### Boolean Evaluation
+
+The template expression should evaluate to:
+- **`true`/`"on"`/`"true"`/`1`/`"yes"`**: Entity is ON
+- **`false`/`"off"`/`"false"`/`0`/`"no"`**: Entity is OFF
+- **`"unknown"`/`"unavailable"`/`"none"`/`""`**: Entity is unavailable
+
+---
+
+## Calculated Sensors
 
 Calculated sensors use Jinja2 templates to derive values from other entities.
-
-### Basic Calculation
 
 ```yaml
 calculated:
   - name: "Total Power"
     unique_id: "total_power"
-    default_entity_id: "total_power"
     type: "sensor"
     state: "{{ (states('sensor.{PREFIX}_power_1') | float(0)) + (states('sensor.{PREFIX}_power_2') | float(0)) }}"
     unit_of_measurement: "W"
-    device_class: power
-    state_class: measurement
-```
-
-### Conditional Logic
-
-```yaml
-calculated:
-  - name: "Grid Import Power"
-    unique_id: "grid_import_power"
-    default_entity_id: "grid_import_power"
-    type: "sensor"
-    state: >-
-      {% set grid_power = states('sensor.{PREFIX}_grid_power') | float(0) %}
-      {% if grid_power > 0 %}
-        {{ grid_power }}
-      {% else %}
-        0
-      {% endif %}
-    unit_of_measurement: "W"
-    device_class: power
-```
-
-### Availability Templates
-
-```yaml
-calculated:
-  - name: "Calculated Sensor"
-    unique_id: "calculated_sensor"
-    default_entity_id: "calculated_sensor"
-    type: "sensor"
-    availability: >-
-      {{ not is_state('sensor.{PREFIX}_base_sensor', 'unavailable') }}
-    state: "{{ states('sensor.{PREFIX}_base_sensor') | float(0) }}"
-    unit_of_measurement: "W"
     device_class: "power"
-    state_class: measurement
+    state_class: "measurement"
+    group: "PV_calculated"
 ```
 
-### String Values and Precision Control
-
-**Important:** If a calculated sensor returns a string value (e.g., "Cell Position 520 (3.3500 V)"), do NOT use `state_class: measurement` as this will cause validation errors. The system automatically removes `suggested_display_precision` for string values.
+### Calculated Binary Sensors
 
 ```yaml
 calculated:
-  - name: "Cell Position Info"
-    unique_id: "cell_position_info"
-    type: "sensor"
-    state: >-
-      {% set pos = states('sensor.{PREFIX}_cell_position') | int(0) %}
-      {% set voltage = states('sensor.{PREFIX}_cell_voltage') | float(0) %}
-      {% if pos > 0 and voltage > 0 %}
-        Cell Position {{ pos }} ({{ "%.4f" | format(voltage) }} V)
-      {% else %}
-        Unknown
-      {% endif %}
-    # Note: No state_class for string values
-    # No precision needed for string values
+  - name: "Charging Active"
+    unique_id: "charging_active"
+    type: "binary_sensor"
+    state: "{{ states('sensor.{PREFIX}_status') == 'Charging' }}"
+    device_class: "power"
+    group: "EV_status"
 ```
 
-**For numeric calculated sensors**, you can optionally specify `precision` to control decimal places:
-
-```yaml
-calculated:
-  - name: "Efficiency"
-    unique_id: "efficiency"
-    default_entity_id: "efficiency"
-    type: "sensor"
-    state: "{{ (states('sensor.{PREFIX}_output') | float(0) / states('sensor.{PREFIX}_input') | float(1) * 100) | round(2) }}"
-    unit_of_measurement: "%"
-    device_class: "power_factor"
-    state_class: measurement
-    precision: 2  # Optional: Controls decimal places (defaults to 5 if not specified)
-```
-
-### Calculated Sensor Field Descriptions
+### Field Descriptions
 
 - **`name`**: Display name
 - **`unique_id`**: Unique identifier
-- **`default_entity_id`**: Optional entity_id override (defaults to unique_id)
 - **`type`**: `"sensor"` or `"binary_sensor"`
 - **`state`**: Jinja2 template expression (use `{PREFIX}` placeholder)
 - **`unit_of_measurement`**: Unit for sensor type
 - **`device_class`**: Home Assistant device class
-- **`state_class`**: State class for sensor type (should NOT be used for string values)
+- **`state_class`**: State class for sensor type (should not be used for string values)
 - **`precision`**: Decimal places for display (optional, only for numeric values)
 - **`icon`**: Material Design Icon name
 - **`group`**: Group identifier
 - **`availability`**: Optional Jinja2 template for entity availability
 
-## 🔄 Dynamic Configuration
+### Important Notes
 
-Dynamic configuration allows templates to adapt based on device parameters selected during setup.
+- **String Values**: If a calculated sensor returns a string value (e.g., "Cell Position 520 (3.3500 V)"), do NOT use `state_class: measurement` as this will cause validation errors. The system automatically removes `suggested_display_precision` for string values.
+- **Numeric Values**: For numeric calculated sensors, you can optionally specify `precision` to control decimal places. If not specified, defaults to 5 decimal places for calculated sensors.
+- **Availability**: Use the `availability` template to control when the sensor is available based on other sensor states.
 
-### Basic Dynamic Config
+### Template Placeholders
 
-```yaml
-dynamic_config:
-  phases:
-    description: "Number of phases"
-    options: [1, 3]
-    default: 1
+- **`{PREFIX}`**: Replaced with device prefix (e.g., "SG", "eBox")
 
-  battery_enabled:
-    description: "Battery support enabled"
-    default: false
+### Example Expressions
+
+```jinja2
+# Conditional value
+{{ if states('sensor.{PREFIX}_voltage') | float > 230 else 0 }}
+
+# Bitwise operation (for flags-based sensors)
+{{ (states('sensor.{PREFIX}_running_state') | int) | bitwise_and(1) == 1 }}
+
+# String comparison
+{{ states('sensor.{PREFIX}_status') not in ['unavailable', 'unknown', 'no cable'] }}
+
+# Mathematical calculation
+{{ (states('sensor.{PREFIX}_voltage') | float(0)) * (states('sensor.{PREFIX}_current') | float(0)) }}
 ```
 
-### Firmware Version Support
+---
 
-```yaml
-dynamic_config:
-  firmware_version:
-    description: "Firmware version string"
-    default: "1.0.0"
-    sensor_replacements:
-      battery_current:
-        "2.0.0":
-          data_type: "int16"
-          scale: 0.1
-```
+## Value Processing
 
-### Sensor Filtering
+The Modbus Manager supports three types of value processing that convert raw numeric register values to human-readable text.
 
-Sensors can be filtered based on dynamic parameters:
+### Processing Order
 
-```yaml
-sensors:
-  - name: "Phase A Current"
-    unique_id: "phase_a_current"
-    address: 40001
-    # ... other fields
-    # This sensor is only loaded if phases >= 1
+All entity types (Sensors, Select, Number, Switch, Binary Sensor) process values in this order:
 
-  - name: "Phase B Current"
-    unique_id: "phase_b_current"
-    address: 40002
-    # ... other fields
-    # This sensor is only loaded if phases >= 2
-```
+1. **Map** (highest priority) - Direct 1:1 mapping
+2. **Flags** (medium priority) - Bit-based evaluation (if no map defined)
+3. **Options** (lowest priority) - Dropdown options (if no map or flags defined)
 
-## 📊 Value Processing
+### 1. Map (Direct Value Mapping)
 
-### Map (Direct Value Mapping)
+Direct 1:1 mapping of numeric values to text strings. Used for status codes, error codes, and operating modes.
 
 ```yaml
 sensors:
   - name: "Status"
     unique_id: "status"
-    address: 40010
-    input_type: input
-    data_type: uint16
+    address: 275
+    input_type: "input"
+    data_type: "string"
     map:
-      0: "Off"
-      1: "Standby"
-      2: "Running"
-      3: "Error"
+      A: "not connected"
+      B1: "Connected but not ready for charging"
+      B2: "Connected ready for charging"
+      C1: "Charging without ventilation - not ready"
+      C2: "Charging without ventilation - ready"
+      D1: "Charging with ventilation - not ready"
+      D2: "Charging with ventilation - ready"
+      E: "Error"
+      F: "EVSE not available"
 ```
 
-### Options (for Select Controls)
+**Result**: If register contains "B2", the sensor state becomes "Connected ready for charging".
 
-```yaml
-controls:
-  - type: "select"
-    name: "Mode"
-    unique_id: "mode"
-    address: 40011
-    input_type: holding
-    data_type: uint16
-    options:
-      0: "Auto"
-      1: "Manual"
-      2: "Scheduled"
-```
+### 2. Flags (Bit-Based Evaluation)
 
-### Flags (Bit-based Evaluation)
+Bit-based evaluation where multiple flags can be active simultaneously. Used for status registers with multiple bits or alarm flags.
 
 ```yaml
 sensors:
   - name: "Running State"
     unique_id: "running_state"
-    address: 40012
-    input_type: input
-    data_type: uint16
+    address: 5001
+    input_type: "input"
+    data_type: "uint16"
     flags:
-      0x1: "PV Generating"
-      0x2: "Battery Charging"
-      0x4: "Battery Discharging"
-      0x8: "Load Active"
+      0: "PV Generating"
+      1: "Battery Charging"
+      2: "Battery Discharging"
+      3: "Grid Connected"
+      4: "System OK"
 ```
 
-## 🧪 Testing Your Template
+**Result**: If register value = 5 (binary: `101`), the result would be: "PV Generating, Battery Discharging"
 
-### Testing Checklist
+**Note**: For bitwise operations in calculated sensors, the sensor stores both the numeric value (for bitwise operations) and the formatted string (for display). Use `numeric_value` attribute to access the raw numeric value.
 
-- [ ] **Modbus Connection**: Verify device communication works
-- [ ] **Sensor Values**: Check data accuracy and scaling
-- [ ] **Control Functions**: Test read/write operations
-- [ ] **Calculated Sensors**: Verify calculations are correct
-- [ ] **Dynamic Features**: Test parameter filtering
-- [ ] **Error Handling**: Test with invalid data
-- [ ] **Documentation**: Create README for your template
+### 3. Options (Dropdown Options)
 
-### Enable Debug Logging
+Dropdown options for Select controls. Used for configuration options and selection menus.
 
 ```yaml
-logger:
-  default: info
-  logs:
-    custom_components.modbus_manager: debug
+controls:
+  - type: "select"
+    name: "Charging Mode"
+    unique_id: "charging_mode"
+    address: 2000
+    input_type: "holding"
+    data_type: "uint16"
+    options:
+      0: "Disabled"
+      1: "Slow"
+      2: "Normal"
+      3: "Fast"
 ```
-
-## 📝 Template Documentation
-
-Every template should have a corresponding README file in `docs/` directory.
-
-### README Structure
-
-```markdown
-# Device Name Template
-
-## Overview
-Brief description of the device and template capabilities.
-
-## Supported Models
-List of supported device models.
-
-## Configuration
-Required and optional parameters.
-
-## Features
-Available sensors, controls, and calculated sensors.
-
-## Installation
-Step-by-step installation guide.
-
-## Troubleshooting
-Common issues and solutions.
-
-## Version
-Template version and compatibility information.
-```
-
-## 🚀 Development Process
-
-### 1. Research Phase
-1. **Find Device Manual**: Locate Modbus documentation
-2. **Identify Registers**: List all relevant registers
-3. **Understand Data Types**: Note scaling and units
-4. **Test Communication**: Verify Modbus connectivity
-
-### 2. Template Creation
-1. **Create Basic Template**: Start with essential sensors
-2. **Add Controls**: Include read/write capabilities
-3. **Implement Calculations**: Add calculated sensors
-4. **Add Dynamic Config**: If device has variants
-5. **Test Thoroughly**: Verify all functionality
-
-### 3. Documentation
-1. **Create README**: Document template features
-2. **Add Examples**: Provide configuration examples
-3. **Include Troubleshooting**: Common issues and solutions
-4. **Update Wiki**: Add to wiki if needed
-
-### 4. Submission
-1. **Create Pull Request**: Submit template for review
-2. **Include Testing**: Provide test results
-3. **Documentation**: Include README and examples
-4. **Follow Guidelines**: Ensure compliance with standards
-
-## 📚 Example Templates
-
-Study existing templates for reference:
-- **[Sungrow SHx Dynamic](Sungrow-SHx-Dynamic)**: Complex dynamic template with firmware support
-- **[Sungrow SG Dynamic](Sungrow-SG-Dynamic)**: Model selection template
-- **[Compleo eBox Professional](Compleo-eBox-Professional)**: EV charger template
-
-## 🤝 Getting Help
-
-### Resources
-- **[Full Template Reference](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_Template.md)**: Complete technical documentation
-- **[CONTRIBUTING.md](https://github.com/TCzerny/ha-modbus-manager/blob/main/CONTRIBUTING.md)**: Contribution guidelines
-- **[GitHub Issues](https://github.com/TCzerny/ha-modbus-manager/issues)**: Ask questions or request help
-- **[GitHub Discussions](https://github.com/TCzerny/ha-modbus-manager/discussions)**: General discussion
-
-### Before Contributing
-- **Check Existing Templates**: Avoid duplicates
-- **Test with Real Device**: Ensure functionality works
-- **Follow Standards**: Use consistent formatting
-- **Document Everything**: Include comprehensive documentation
 
 ---
 
-**Thank you for contributing!** Your templates help make this integration more useful for the entire Home Assistant community.
+## Examples
 
-**Priority**: We especially need templates for popular solar inverters, heat pumps, and EV chargers!
+The best way to learn how to create templates is to study the existing device templates in this project. Each template demonstrates real-world usage of all features described in this documentation.
 
+### Available Device Templates
+
+All templates are located in `custom_components/modbus_manager/device_templates/`:
+
+#### PV Inverters
+- **[Sungrow SHx Dynamic](README_sungrow_shx_dynamic.md)** (`sungrow_shx_dynamic.yaml`) - Comprehensive hybrid inverter template with `valid_models`, dynamic configuration, battery support, and extensive calculated sensors
+- **[Sungrow SG Dynamic](README_sungrow_sg_dynamic.md)** (`sungrow_sg_dynamic.yaml`) - PV inverter template with model selection and power limit controls
+- **[Fronius Dynamic](README_fronius_dynamic.md)** (`fronius_dynamic.yaml`) - SunSpec-based inverter with model selection
+- **[SMA Dynamic](README_sma_dynamic.md)** (`sma_dynamic.yaml`) - Sunny Tripower/Boy series with model selection
+- **[SolaX Dynamic](README_solax_dynamic.md)** (`solax_dynamic.yaml`) - GEN2/GEN3/GEN6 series with dynamic configuration
+- **[Growatt MIN/MOD/MAX Dynamic](README_growatt_min_mod_max_dynamic.md)** (`growatt_min_mod_max_dynamic.yaml`) - Hybrid inverter series with battery support
+
+#### Battery Systems
+- **[Sungrow SBR Battery](README_sungrow_sbr_battery.md)** (`sungrow_sbr_battery.yaml`) - Battery system with module-level monitoring and balancing analysis
+- **[BYD Battery Box](README_byd_battery_box.md)** (`byd_battery_box.yaml`) - Battery system template
+
+#### Other Devices
+- **[Compleo eBox Professional](README_compleo_ebox_professional.md)** (`compleo_ebox_professional.yaml`) - EV charger with 3-phase control, status mapping, and calculated sensors
+- **[Solvis SC3](README_solvis_sc3.md)** (`solvis_sc3.yaml`) - Heating controller with temperature sensors and pump controls
+- **[Sungrow iHomeManager](README_iHomeManager.md)** (`sungrow_ihomemanager.yaml`) - Energy management system
+
+### Template Examples by Feature
+
+#### Using `valid_models` (Recommended Approach)
+- **Sungrow SHx Dynamic**: Demonstrates comprehensive model selection with power limits, phases, MPPT counts
+- **Sungrow SG Dynamic**: Shows model-specific AC output power limits and current limits
+- **Sungrow SBR Battery**: Model selection for different battery capacities and module counts
+
+#### Dynamic Configuration
+- **Fronius Dynamic**: Connection type-based sensor availability
+- **SolaX Dynamic**: Battery configuration and firmware version handling
+- **Growatt Dynamic**: Phases, MPPT, and battery configuration
+
+#### Value Processing (Map, Flags, Options)
+- **Compleo eBox Professional**: Extensive use of `map` for status codes and charging states
+- **Sungrow SHx Dynamic**: `flags` for status registers and `options` for select controls
+
+#### Calculated Sensors
+- **Sungrow SHx Dynamic**: Complex battery power calculations, efficiency metrics, energy flow analysis
+- **Sungrow SBR Battery**: Balancing analysis, voltage spread calculations, module comparisons
+- **Compleo eBox Professional**: Power calculations from current and voltage
+
+#### Controls (Number, Switch, Select, Button, Text)
+- **Sungrow SHx Dynamic**: Power limits with model-specific `max_value` placeholders, battery control switches
+- **Compleo eBox Professional**: Current limits, charging control switches, mode selection
+
+#### Binary Sensors
+- **Sungrow SHx Dynamic**: Battery charging/discharging states, grid connection status
+- **Compleo eBox Professional**: Cable connection status, charging active state
+
+### Quick Reference Examples
+
+For quick reference, here are minimal examples of common patterns:
+
+#### Basic Sensor with Map
+```yaml
+sensors:
+  - name: "Status"
+    unique_id: "status"
+    address: 275
+    input_type: "input"
+    data_type: "string"
+    map:
+      A: "not connected"
+      B2: "Connected ready"
+      C2: "Charging"
+```
+
+#### Control with Model-Specific Max Value
+```yaml
+controls:
+  - type: "number"
+    name: "Export Power Limit"
+    unique_id: "export_power_limit"
+    address: 5010
+    input_type: "holding"
+    data_type: "uint16"
+    min_value: 0
+    max_value: "{{max_ac_output_power}}"  # Replaced from valid_models
+    unit_of_measurement: "W"
+```
+
+#### Calculated Sensor with Condition
+```yaml
+calculated:
+  - name: "Battery Charging Power"
+    unique_id: "battery_charging_power"
+    type: "sensor"
+    state: "{{ states('sensor.{PREFIX}_battery_power_raw') | float(0) if states('sensor.{PREFIX}_battery_power_raw') | float(0) > 0 else 0 }}"
+    unit_of_measurement: "W"
+    device_class: "power"
+    condition: "battery_enabled == true"
+```
+
+**For complete, production-ready examples, refer to the templates listed above.**
+
+---
+
+## Best Practices
+
+1. **Use Groups**: Organize entities with meaningful group names (e.g., `PV_power`, `EV_status`)
+2. **Meaningful Names**: Use descriptive, clear names for sensors and controls
+3. **Unique IDs**: Always provide `unique_id` for predictable entity IDs
+4. **Appropriate Scan Intervals**: Use longer intervals (600s) for rarely-changing data, shorter (10s) for real-time values
+5. **Home Assistant Metadata**: Always include `device_class`, `state_class`, and `unit_of_measurement` where applicable
+6. **Icons**: Use Material Design Icons for visual consistency
+7. **Documentation**: Add comments in YAML for complex configurations
+8. **Version Control**: Increment template version when making changes
+
+---
+
+## Additional Resources
+
+- [Home Assistant Sensor Device Classes](https://developers.home-assistant.io/docs/core/entity/sensor#available-device-classes)
+- [Home Assistant State Classes](https://developers.home-assistant.io/docs/core/entity/sensor#available-state-classes)
+- [Material Design Icons](https://materialdesignicons.com/)
+- [Jinja2 Template Documentation](https://jinja.palletsprojects.com/)
+
+---
