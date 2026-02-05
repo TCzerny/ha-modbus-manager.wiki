@@ -120,10 +120,10 @@ This section contains all entities that will be created by this template, includ
 | 200 | Firmware | firmware | All versions |
 | 275 | Status | status | All versions |
 | 300 | Cable Status | cable_status | All versions |
-| 301 | Voltage Phase 1 | voltage_phase_1 | **2.0.34+** |
-| 303 | Voltage Phase 2 | voltage_phase_2 | **2.0.34+** |
-| 305 | Voltage Phase 3 | voltage_phase_3 | **2.0.34+** |
-| 307 | Current Meter Reading | current_meter_reading | **2.0.34+** |
+| 301 | Voltage Phase 1 | voltage_phase_1 | **2.0.35+** |
+| 303 | Voltage Phase 2 | voltage_phase_2 | **2.0.35+** |
+| 305 | Voltage Phase 3 | voltage_phase_3 | **2.0.35+** |
+| 307 | Energy Meter Reading | energy_meter_reading | **2.0.35+** |
 | 1000 | Actual Max Current Phase 1 | actual_max_current_phase_1 | All versions |
 | 1002 | Actual Max Current Phase 2 | actual_max_current_phase_2 | All versions |
 | 1004 | Actual Max Current Phase 3 | actual_max_current_phase_3 | All versions |
@@ -218,35 +218,6 @@ This section contains all entities that will be created by this template, includ
      custom_components.modbus_manager: debug
    ```
 
-## 📋 Version
-
-**Template Version:** 3.0.0  
-**Last Update:** 2025-11-07  
-**Status:** Stable  
-**Compatibility:** Compleo eBox Professional Series
-
-## 📝 Changelog
-
-### Version 3.0.0 (2025-11-07)
-
-#### 🔧 Changed
-- **Firmware Version Filtering**: Voltage sensors and current meter reading now require firmware version 2.0.34 or higher
-  - Voltage Phase 1, 2, 3 sensors: Only available with firmware 2.0.34+
-  - Current Meter Reading sensor: Only available with firmware 2.0.34+
-  - Average Voltage calculated sensor: Only available with firmware 2.0.34+
-  - Voltage Imbalance calculated sensor: Only available with firmware 2.0.34+
-  - Sensors are automatically filtered based on selected firmware version during setup
-
-#### 📚 Documentation
-- Updated entity reference tables with firmware requirements
-- Added firmware version selection information
-- Clarified which sensors require which firmware versions
-
-## 🔗 Related Documentation
-
-- **[Home](Home)** - Main documentation
-- **[Creating Templates](Creating-Templates)** - Guide for creating new templates
-- **[Main Repository](https://github.com/TCzerny/ha-modbus-manager)** - Source code and full documentation
 
 ## 🙏 Acknowledgments
 
