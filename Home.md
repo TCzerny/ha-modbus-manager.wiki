@@ -17,10 +17,10 @@ More detail: **[User Guide](User-Guide)**.
 |--------|------|
 | Using the integration | **[User Guide](User-Guide)** |
 | Template YAML reference | **[Template Reference](Template-Reference)** |
-| Adding new templates | **[Creating Templates](Creating-Templates)** |
+| Authoring template YAML | **[Creating Templates](Creating-Templates)** → **[Template Reference](Template-Reference)** |
 | Versions, limits, safety | **[Capabilities and Limits](Capabilities-and-Limits)** |
 | Overrides in `config/` | **[Local Customization](Local-Customization)** |
-| How to contribute | **[Contributing](Contributing)** |
+| How to contribute (workflow, PRs) | **[Contributing](Contributing)** |
 | Services | **[docs/SERVICES.md](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/SERVICES.md)** (repository only) |
 | Migrate SHx from mkaiser YAML | **[Migration from mkaiser](Migration-from-mkaiser)** |
 | mkaiser vs Modbus Manager IDs | **[Migration mkaiser unique_id comparison](Migration-mkaiser-unique-id-comparison)** |

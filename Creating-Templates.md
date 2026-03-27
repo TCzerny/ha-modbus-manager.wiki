@@ -1,21 +1,21 @@
 # Creating device templates
 
-This page is a **short entry point**. The full YAML schema, field reference, and examples live in **[Template-Reference](Template-Reference)**.
+This page is a **router**: YAML structure and semantics live only in **[Template Reference](Template-Reference)**. **How to fork, document, test, and open a PR** is **[Contributing](Contributing)**.
 
-## Before you start
+## Read first
 
-1. Read **[User Guide](User-Guide)** for how hubs, devices, and prefixes work.
-2. Use **[Template-Reference](Template-Reference)** while editing YAML (`sensors`, `controls`, `condition`, `byte_order`, `map`, calculated sensors, etc.).
-3. Prefer a **device-specific doc** in the repo: add `docs/README_<your_device>.md` and link it from the root [README.md](https://github.com/TCzerny/ha-modbus-manager/blob/main/README.md) and from **[Home](Home)**.
+1. **[User Guide](User-Guide)** — hubs, devices, prefixes (instance-wide uniqueness).
+2. **[Template Reference](Template-Reference)** — while editing YAML (`sensors`, `controls`, `condition`, `byte_order`, `map`, calculated sensors, etc.).
+3. **[Contributing](Contributing)** — repository workflow and PR expectations.
 
-## Workflow
+## Device doc in the repo
 
-1. Add or extend a template under `custom_components/modbus_manager/device_templates/` in a fork.
-2. Validate against real hardware where possible; mark BETA or “needs testing” honestly.
-3. Open a PR following **[CONTRIBUTING.md](https://github.com/TCzerny/ha-modbus-manager/blob/main/CONTRIBUTING.md)**.
-4. For **local-only** changes without forking the component tree, see **[Local-Customization](Local-Customization)**.
+Add `docs/README_<your_device>.md`, link it from the root [README.md](https://github.com/TCzerny/ha-modbus-manager/blob/main/README.md) and from **[Home](Home)**.
+
+## Local overrides
+
+For edits under your HA `config/` without changing the integration tree, see **[Local Customization](Local-Customization)**.
 
 ## Related
 
-- **[Capabilities and limits](Capabilities-and-Limits)** — versions, constraints, and safety expectations  
-- **[Contributing (Wiki)](Contributing)** — pointer to repo contributing guide  
+- **[Capabilities and Limits](Capabilities-and-Limits)** — versions, constraints, safety  
