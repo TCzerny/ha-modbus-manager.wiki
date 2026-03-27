@@ -17,7 +17,7 @@ This guide helps you migrate from the [mkaiser Sungrow-SHx-Inverter-Modbus-Home-
 
 ### unique_id Alignment
 
-The Modbus Manager SH template uses a **similar naming convention** for `unique_id`s as the mkaiser implementation, **without** the `sg_` prefix. The prefix is configured during setup. With prefix `sg`, many unique_ids align (e.g. `sg_mppt1_voltage`, `sg_daily_pv_gen_battery_discharge`). See [MIGRATION_mkaiser_unique_id_comparison.md](Migration-mkaiser-unique-id-comparison) for a detailed comparison.
+The Modbus Manager SH template uses a **similar naming convention** for `unique_id`s as the mkaiser implementation, **without** the `sg_` prefix. The prefix is configured during setup. With prefix `sg`, many unique_ids align (e.g. `sg_mppt1_voltage`, `sg_daily_pv_gen_battery_discharge`). See **[Migration mkaiser unique_id comparison](Migration-mkaiser-unique-id-comparison)** for a detailed comparison.
 
 ### entity_id Difference (Important)
 
@@ -217,6 +217,6 @@ Entity names may vary by template configuration; use the entity picker to select
 
 - **mkaiser repository:** https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant
 - **mkaiser cleanup guide:** [cleanup_entities.md](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant/blob/main/doc/cleanup_entities.md)
-- **unique_id comparison (detailed):** [MIGRATION_mkaiser_unique_id_comparison.md](Migration-mkaiser-unique-id-comparison)
+- **unique_id comparison (detailed):** [Migration mkaiser unique_id comparison](Migration-mkaiser-unique-id-comparison)
 - **Modbus Manager SH template docs:** [README_sungrow_shx_dynamic.md](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_sungrow_shx_dynamic.md)
 - **Home Assistant entity registry:** [Entity registry documentation](https://developers.home-assistant.io/docs/entity_registry_index/)

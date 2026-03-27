@@ -46,7 +46,7 @@ Modbus Manager uses **unique_id** (with prefix) or a `default_entity_id` paramet
 
 **After migration:** When ready to switch to prefixed entity_ids, call the service `modbus_manager.add_entity_prefix` with your config entry ID. Entity IDs will be renamed (e.g. `sensor.load_power` → `sensor.sg_load_power`). Home Assistant migrates history automatically when entity_ids are renamed.
 
-See [MIGRATION_mkaiser_to_modbus_manager.md](Migration-from-mkaiser) for the full step-by-step guide.
+See **[Migration from mkaiser](Migration-from-mkaiser)** for the full step-by-step guide.
 
 ### Option B: Manual entity rename after migration
 
@@ -219,4 +219,4 @@ So with prefix `sg`, Modbus Manager entities are `sensor.sg_mppt1_voltage`, whil
 1. **Exactly one Sungrow SH (instance-wide) migrating with unprefixed entity IDs:** Use `entity_ids_without_prefix: yes` for history retention and automation compatibility. Call `modbus_manager.add_entity_prefix` when ready to switch to prefixed entity_ids.
 2. **Multiple devices / multiple hubs:** Use default (prefixed) mode with a **distinct prefix per device** (instance-wide). Update automations, dashboards, and scripts to the new entity_ids.
 3. **Prefix:** Use a prefix consistent with mkaiser's `sg_` unique_ids when you have **one** SH device; if you have **several** Modbus Manager devices (or several SH inverters), each needs a **distinct** prefix **instance-wide** (not only per hub).
-4. **Full guide:** See [MIGRATION_mkaiser_to_modbus_manager.md](Migration-from-mkaiser) for the complete step-by-step migration process.
+4. **Full guide:** See **[Migration from mkaiser](Migration-from-mkaiser)** for the complete step-by-step migration process.
