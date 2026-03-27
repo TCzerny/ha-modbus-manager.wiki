@@ -1,56 +1,57 @@
 # Modbus Manager
 
-A template-based Modbus integration for Home Assistant that simplifies connecting Modbus devices without manual YAML configuration.
+Template-based Modbus integration for Home Assistant: connect devices through **hubs** and **YAML templates** without hand-writing Modbus entities.
 
-## 🚀 Quick Start
+## Quick start
 
-1. **Install via HACS**: Add repository `https://github.com/TCzerny/ha-modbus-manager`
-2. **Add Integration**: Settings → Devices & Services → Add Integration → "Modbus Manager"
-3. **Select Template**: Choose your device template
-4. **Configure**: Enter connection parameters (IP, port, slave ID)
-5. **Done**: Entities are automatically created
+1. Add this repo to **HACS** (Integrations) or install manually from [Releases](https://github.com/TCzerny/ha-modbus-manager/releases).
+2. **Settings → Devices & services → Add integration → Modbus Manager.**
+3. Set up the **hub** (TCP/RTU, host, port, timing).
+4. **Add device** → choose a template → finish the device wizard.
 
-## 🆔 Entity ID Handling
+More detail: **[User Guide](User-Guide)**.
 
-- `unique_id` always includes the device prefix.
-- `default_entity_id` is optional and defaults to `unique_id` if not set.
-- If `default_entity_id` is set in a template, the entity will be created with that exact `entity_id`.
+## Wiki topics
 
-## 📋 Requirements
+| Topic | Page |
+|--------|------|
+| Using the integration | **[User Guide](User-Guide)** |
+| Template YAML reference | **[Template Reference](Template-Reference)** |
+| Adding new templates | **[Creating Templates](Creating-Templates)** |
+| Versions, limits, safety | **[Capabilities and Limits](Capabilities-and-Limits)** |
+| Overrides in `config/` | **[Local Customization](Local-Customization)** |
+| How to contribute | **[Contributing](Contributing)** |
+| Services | **[docs/SERVICES.md](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/SERVICES.md)** (repository only) |
+| Migrate SHx from mkaiser YAML | **[Migration from mkaiser](Migration-from-mkaiser)** |
+| mkaiser vs Modbus Manager IDs | **[Migration mkaiser unique_id comparison](Migration-mkaiser-unique-id-comparison)** |
 
-- Home Assistant 2025.1.0+
-- Python 3.11+
-- pymodbus >= 3.5.2
+**Repository:** [TCzerny/ha-modbus-manager](https://github.com/TCzerny/ha-modbus-manager) · **Changelog:** [CHANGELOG.md](https://github.com/TCzerny/ha-modbus-manager/blob/main/CHANGELOG.md)
 
-## 🏭 Supported Devices
+## Device-specific documentation (`docs/`)
 
-- **Sungrow SHx Series**: All 36 SHx models with dynamic configuration
-- **Sungrow SG Series**: Model selection for SG inverters
-- **Sungrow iHomeManager EMS**: Separate iHomeManager energy management template
-- **Sungrow SBR Battery**: Battery system template
-- **Solvis SC2/SC3**: Heating controller template
-- **Compleo eBox Professional**: EV charger integration
+Registers, supported models, and hardware notes live in the repo—one README per template:
 
-## 📚 Documentation
+### Supported (verified / primary)
 
-- **[Creating Templates](Creating-Templates)**: Complete guide for creating new device templates
-- **[Services](Services)**: Available services and how to use them
-- **[Sungrow SHx Dynamic](Sungrow-SHx-Dynamic)**: SHx inverter template documentation
-- **[Sungrow SG Dynamic](Sungrow-SG-Dynamic)**: SG inverter template documentation
-- **[Sungrow iHomeManager](Sungrow-iHomeManager)**: iHomeManager template documentation
-- **[Sungrow SBR Battery](Sungrow-SBR-Battery)**: SBR battery template documentation
-- **[Solvis SC3](Solvis-SC3)**: Solvis SC2/SC3 template documentation
-- **[Compleo eBox Professional](Compleo-eBox-Professional)**: EV charger template documentation
-- **[CHANGELOG](https://github.com/TCzerny/ha-modbus-manager/blob/main/CHANGELOG.md)**: Release history
-- **[Full Template Documentation](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_Template.md)**: Detailed template reference
+- [Sungrow SHx Dynamic](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_sungrow_shx_dynamic.md)
+- [Sungrow SG Dynamic](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_sungrow_sg_dynamic.md)
+- [Sungrow SBR Battery](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_sungrow_sbr_battery.md)
+- [Solvis SC2/SC3](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_solvis_sc3.md)
+- [Compleo eBox Professional](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_compleo_ebox_professional.md)
+- [Victron EV Charging Station](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_victron_ev_charging_station.md)
+- [Sungrow AC011E Wallbox](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_sungrow_ac011e_wallbox.md)
 
-## 🤝 Contributing
+### Needs testing (BETA / documentation-based)
 
-We welcome contributions! See [CONTRIBUTING.md](https://github.com/TCzerny/ha-modbus-manager/blob/main/CONTRIBUTING.md) for guidelines.
+- [Heidelberg Energy Control](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_heidelberg_energy_control.md)
+- [Sungrow iHomeManager](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_iHomeManager.md)
+- [BYD Battery Box](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_byd_battery_box.md)
+- [Fronius GEN24 Dynamic](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_fronius_dynamic.md)
+- [Growatt MIN/MOD/MAX Dynamic](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_growatt_min_mod_max_dynamic.md)
+- [SMA Dynamic](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_sma_dynamic.md)
+- [SolaX Dynamic](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/README_solax_dynamic.md)
 
-**Want to add support for a new device?** Check out our [Creating Templates](Creating-Templates) guide!
+## Support
 
-## 📞 Support
-
-- **Issues**: [GitHub Issues](https://github.com/TCzerny/ha-modbus-manager/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/TCzerny/ha-modbus-manager/discussions)
+- [Issues](https://github.com/TCzerny/ha-modbus-manager/issues)
+- [Discussions](https://github.com/TCzerny/ha-modbus-manager/discussions)
