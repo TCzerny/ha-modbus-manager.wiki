@@ -157,7 +157,7 @@ Follow the hub wizard to set connection type (TCP for LAN, RTU for serial), host
 
 If you used **Entity IDs without prefix: yes**, entity_ids match the source integration and history is preserved. When you are ready to switch to prefixed entity_ids:
 
-1. Execute the action **`modbus_manager.add_entity_prefix`** with your config entry ID:
+1. Use **Developer Tools → Actions** to execute the action **`modbus_manager.add_entity_prefix`** with your config entry ID:
    ```yaml
    action: modbus_manager.add_entity_prefix
    data:
