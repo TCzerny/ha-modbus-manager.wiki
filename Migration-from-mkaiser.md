@@ -28,13 +28,15 @@ The Modbus Manager SH template uses a **similar naming convention** for `unique_
 
 **Entity IDs will not match** when using the default Modbus Manager setup. mkaiser uses names (e.g. `sensor.mppt1_voltage`), Modbus Manager uses prefixed unique_ids (e.g. `sensor.sg_mppt1_voltage`).
 
-### History Retention with entity_ids_without_prefix (Optional)
+### History Retention with unprefixed entity IDs (Optional)
 
 To **preserve history** when migrating from integrations that use unprefixed entity_ids:
 
-1. **Add device with `entity_ids_without_prefix: yes`** – Entity IDs will match the source integration (e.g. `sensor.battery_level`, `sensor.mppt1_voltage`). History carries over.
+1. **Add device with `entity_id_strategy: legacy_unprefixed`** (or legacy UI **Entity IDs without prefix: yes**) – Entity IDs will match the source integration (e.g. `sensor.battery_level`, `sensor.mppt1_voltage`) when registry names are free. History carries over **when** the new entity gets the same `entity_id` (no `*_2` duplicate).
 2. **After migration is complete**, call the service `modbus_manager.add_entity_prefix` to add the prefix to entity_ids (e.g. `sensor.battery_level` → `sensor.sg_battery_level`). Home Assistant migrates history when entity_ids are renamed.
-3. **Set `entity_ids_without_prefix: no`** in the device configuration (via device reconfigure) so future reloads use prefixed entity_ids.
+3. **Set `entity_id_strategy: legacy_prefixed`** (or **Entity IDs without prefix: no**) so future reloads align with prefixed ids **after** the registry already has prefixed names (reconfigure alone does not rename existing rows).
+
+**Full rules (strategy changes, restart, registry):** **[Entity ID strategy (repository)](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/ENTITY_ID_STRATEGY.md)**.
 
 **Constraint:** Only safe for **at most one** Sungrow SH device using **Entity IDs without prefix** in your **entire** Home Assistant installation. Unprefixed `entity_id` values can collide across **multiple devices on one hub** or **multiple hubs**. Use a **unique prefix per device** (instance-wide) when you add more than one inverter or need guaranteed distinct entity IDs.
 
@@ -44,7 +46,7 @@ To **preserve history** when migrating from integrations that use unprefixed ent
 
 **Automations do not break** when entities are deleted—they keep their `entity_id` references. If the new entities use different entity_ids (as in default migration), those references will point to non-existent entities until you update them. There is no need to delete or disable automations before migration. After migration, update automations, dashboards, and scripts to use the new Modbus Manager entity_ids (e.g. `sensor.sg_mppt1_voltage` instead of `sensor.mppt1_voltage`).
 
-With **entity_ids_without_prefix=yes**, entity_ids match the source integration initially, so automations continue to work without changes.
+With **`legacy_unprefixed`**, entity_ids match the source integration initially, so automations continue to work without changes.
 
 ---
 

@@ -10,6 +10,8 @@ We especially welcome **new or improved device templates** (YAML under `custom_c
 
 Prefer **dynamic templates** (model/options-driven) when the device family needs it; simpler static templates are fine for straightforward devices. For field names, data types, `dynamic_config`, `condition`, controls, calculated sensors, etc., use **[Template Reference](Template-Reference)** while you author YAML.
 
+For **calculated** / **binary** cross-entity references, use **`[[mm:…]]`** markers (see **[Template Reference — Cross-entity references](Template-Reference#cross-entity-references-mm)**). Per-device **`entity_id_strategy`** and migration/history rules: **[Entity ID strategy (repository)](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/ENTITY_ID_STRATEGY.md)**.
+
 ## Before you open a PR
 
 1. Read **[User Guide](User-Guide)** — hubs, devices, prefixes (**prefixes must be unique instance-wide**; see **[Capabilities and Limits](Capabilities-and-Limits)**).

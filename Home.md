@@ -16,8 +16,9 @@ More detail: **[User Guide](User-Guide)**.
 | Topic | Page |
 |--------|------|
 | Using the integration | **[User Guide](User-Guide)** |
-| Template YAML reference | **[Template Reference](Template-Reference)** |
+| Template YAML reference | **[Template Reference](Template-Reference)** (incl. **`[[mm:…]]`** cross-refs) |
 | Authoring template YAML | **[Creating Templates](Creating-Templates)** → **[Template Reference](Template-Reference)** |
+| Entity ID strategy & history | **[Entity ID strategy (repository)](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/ENTITY_ID_STRATEGY.md)** |
 | Versions, limits, safety | **[Capabilities and Limits](Capabilities-and-Limits)** |
 | Overrides in `config/` | **[Local Customization](Local-Customization)** |
 | How to contribute (workflow, PRs) | **[Contributing](Contributing)** |

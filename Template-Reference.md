@@ -12,8 +12,9 @@ This document explains the structure and configuration options for Modbus Manage
 4. [Controls](#controls)
 5. [Binary Sensors](#binary-sensors)
 6. [Calculated Sensors](#calculated-sensors)
-7. [Value Processing](#value-processing)
-8. [Examples](#examples)
+7. [Cross-entity references (`[[mm:…]]`)](#cross-entity-references-mm)
+8. [Value Processing](#value-processing)
+9. [Examples](#examples)
 
 ---
 
@@ -199,17 +200,18 @@ condition: "phases >= 3 and connection_type == 'LAN'"
 
 ### Unique IDs and Entity ID Handling
 
-- **`unique_id`**: Required field that uniquely identifies the entity
-  - Should not include a device prefix in the template
-  - The integration automatically adds the configured prefix (e.g., `SG`) to entity IDs
-  - Format: `prefix_unique_id` (e.g., `sg_average_voltage`)
+- **`unique_id`**: Required field that uniquely identifies the entity in the Home Assistant entity registry
+  - Template `unique_id` is a fragment; the integration adds the configured device prefix (e.g. `SG_export_power` when prefix is `SG`)
+  - Registry `unique_id` keeps **configured prefix casing** (legacy v0.1.9 rules); visible `entity_id` is lowercased from the forced id or HA assignment
 
-- **`default_entity_id`**: Optional field to force a specific entity_id
-  - If not set, it is automatically derived from `unique_id`
-  - If set, the entity will be created with that exact `entity_id`
-  - Useful for maintaining consistent entity IDs across template updates
+- **`default_entity_id`**: Optional; usually auto-derived by the integration from `unique_id` and **`entity_id_strategy`** (per device):
+  - **`legacy_prefixed`** — force `sensor.sg_<suffix>` (default for new devices)
+  - **`legacy_unprefixed`** — force `sensor.<suffix>` without prefix (mkaiser-style migration)
+  - **`ha_generated`** — do not auto-inject; Home Assistant assigns `entity_id`; match stays on `unique_id`
 
-**Note**: When existing entities have different IDs, Home Assistant may keep the old IDs until the entity registry is manually cleaned up.
+- **Changing strategy on an existing install** does not automatically rewrite registry `entity_id` values (Home Assistant matches by `unique_id`). See **[Entity ID strategy (repository)](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/ENTITY_ID_STRATEGY.md)** for history preservation, migration, and `add_entity_prefix`.
+
+**Note**: When registry rows already exist, Home Assistant may keep old `entity_id` values until you rename, remove entities, or reinstall.
 
 ### Example: Battery Flow Trigger
 
@@ -554,6 +556,66 @@ calculated:
 # Mathematical calculation
 {{ (states('sensor.{PREFIX}_voltage') | float(0)) * (states('sensor.{PREFIX}_current') | float(0)) }}
 ```
+
+---
+
+## Cross-entity references (`[[mm:…]]`)
+
+Use **`[[mm:<domain>:{PREFIX}_<suffix>]]`** in **`calculated`** and **template `binary_sensors`** when a Jinja template must read another entity’s state. Do **not** use markers in plain register **`sensors`** / **`controls`** (those get `entity_id` from the coordinator).
+
+### When to use
+
+| Approach | Use when |
+|----------|----------|
+| `states('sensor.{PREFIX}_foo')` | Device uses **`legacy_prefixed`** or **`legacy_unprefixed`** and you know the forced `entity_id` pattern will stay stable. |
+| `states('[[mm:sensor:{PREFIX}_foo]]')` | Device may use **`ha_generated`**, multiple devices need registry-accurate ids, or you want templates that survive prefix / rename without hard-coding `sensor.sg_…`. **Recommended for new calculated/binary templates.** |
+
+Built-in templates in the repository use `[[mm:…]]` for calculated and binary cross-references. See **`sungrow_shx_dynamic.yaml`** for real examples.
+
+### Syntax
+
+```text
+[[mm:<domain>:{PREFIX}_<unique_id_suffix>]]
+```
+
+Example in YAML:
+
+```yaml
+calculated:
+  - name: "Export Power"
+    unique_id: "export_power"
+    type: "sensor"
+    state: "{{ states('[[mm:sensor:{PREFIX}_export_power_raw]]') | float(0) }}"
+```
+
+After template load:
+
+1. **Step A (coordinator):** `{PREFIX}` and other placeholders are applied inside the marker → e.g. `[[mm:sensor:SG_export_power_raw]]` (registry `unique_id` string, configured prefix casing).
+2. **Step B (entity):** The integration resolves the marker to the current **`entity_id`** via the entity registry (`modbus_manager` platform), then Jinja runs as usual.
+
+The marker must resolve to a **full registry `unique_id`** after Step A. Do **not** leave `{PREFIX}` inside the marker at runtime.
+
+### Authoring rules
+
+- **Domains:** Use the Home Assistant domain in the marker (`sensor`, `binary_sensor`, `number`, `select`, etc.).
+- **`icon_template` / `availability`:** Apply the same pattern wherever you reference another entity by id.
+- **Jinja `{% if %}` does not hide markers:** Resolution runs on the **entire** template string. If MPPT3/4 entities are omitted for a 2-MPPT model, split calculated entries with `condition` and the **same** `unique_id` so unused variants never load (see SHx **Total MPPT Power** / **Active MPPT Count** in the repo template).
+- **Lazy resolve:** If the referenced entity does not exist yet, the calculated entity retries until all markers match, then **freezes** (no further registry lookups each update).
+
+### Before / after
+
+```yaml
+# Legacy (fragile with ha_generated or renamed entity_id)
+state: "{{ states('sensor.{PREFIX}_export_power') | float(0) }}"
+
+# Preferred for new templates
+state: "{{ states('[[mm:sensor:{PREFIX}_export_power]]') | float(0) }}"
+```
+
+### Further reading (repository)
+
+- **[Entity ID strategy & `[[mm:…]]`](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/ENTITY_ID_STRATEGY.md)** — strategies, history preservation, strategy changes on existing installs
+- **[SERVICES.md — add_entity_prefix](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/SERVICES.md)** — controlled unprefixed → prefixed rename with history migration
 
 ---
 

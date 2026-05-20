@@ -5,8 +5,9 @@ This page is a **router**: YAML structure and semantics live only in **[Template
 ## Read first
 
 1. **[User Guide](User-Guide)** — hubs, devices, prefixes (instance-wide uniqueness).
-2. **[Template Reference](Template-Reference)** — while editing YAML (`sensors`, `controls`, `condition`, `byte_order`, `map`, calculated sensors, etc.).
-3. **[Contributing](Contributing)** — repository workflow and PR expectations.
+2. **[Template Reference](Template-Reference)** — while editing YAML (`sensors`, `controls`, `condition`, `byte_order`, `map`, calculated sensors, **`[[mm:…]]` cross-references**, etc.).
+3. **[Entity ID strategy (repository)](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/ENTITY_ID_STRATEGY.md)** — when choosing `entity_id_strategy` or writing calculated/binary templates that reference other entities.
+4. **[Contributing](Contributing)** — repository workflow and PR expectations.
 
 ## Device doc in the repo
 

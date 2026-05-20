@@ -25,6 +25,10 @@ Place YAML files under:
 - One-off register tweaks or experimental mappings on your system.
 - Faster iteration before contributing upstream (see **[Contributing](Contributing)** and **[Creating Templates](Creating-Templates)**).
 
+## Entity cross-references in custom templates
+
+If your custom template defines **calculated** or **template binary** entities that reference other Modbus Manager entities, prefer **`[[mm:<domain>:{PREFIX}_<suffix>]]`** instead of hard-coded `states('sensor.{PREFIX}_…')` so templates work with **`ha_generated`** and registry-accurate `entity_id` values. See **[Template Reference — Cross-entity references](Template-Reference#cross-entity-references-mm)** and **[Entity ID strategy (repository)](https://github.com/TCzerny/ha-modbus-manager/blob/main/docs/ENTITY_ID_STRATEGY.md)**.
+
 ## Reference
 
 Full YAML field documentation: **[Template-Reference](Template-Reference)**.
