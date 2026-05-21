@@ -159,16 +159,17 @@ Follow the hub wizard to set connection type (TCP for LAN, RTU for serial), host
 
 If you used **Entity IDs without prefix: yes**, entity_ids match the source integration and history is preserved. When you are ready to switch to prefixed entity_ids:
 
-1. Call the service **`modbus_manager.add_entity_prefix`** with your config entry ID:
+1. Use **Developer Tools → Actions** to execute the action **`modbus_manager.add_entity_prefix`** with your config entry ID:
    ```yaml
-   service: modbus_manager.add_entity_prefix
+   action: modbus_manager.add_entity_prefix
    data:
      entry_id: "<your-modbus-manager-config-entry-id>"
      # device_entry_id: "<device-subentry-unique_id>"  # Optional: for multi-device hubs, to target a specific device
    ```
-   **Finding the entry_id:** In **Developer Tools → Services**, select `modbus_manager.add_entity_prefix`—the dropdown shows your hub(s) (e.g. "Modbus Hub (192.168.178.83:502)") with the config entry ID.
+   **Finding the entry_id:** In **Developer Tools → Actions**, select `modbus_manager.add_entity_prefix`—the dropdown shows your hub(s) (e.g. "Modbus Hub (192.168.178.83:502)") with the config entry ID.
 2. Entity IDs will be renamed (e.g. `sensor.battery_level` → `sensor.sg_battery_level`). Home Assistant migrates history automatically.
 3. Set **Entity IDs without prefix** to **no** in the device configuration (device → Configure).
+4. Restart HA.
 
 ### 4.3 Update automations, dashboards, and scripts (if not using entity_ids_without_prefix)
 
