@@ -419,10 +419,14 @@ controls:
     address: 2002
     input_type: "holding"
     data_type: "uint16"
-    write_value: 1234
+    button_press_value: 1234
     group: "EV_maintenance"
     icon: "mdi:refresh"
 ```
+
+A button writes `button_press_value`, including `0`. If the key is omitted, the press writes `1`. `write_value` and `write_value_off` belong to switches.
+
+`button_press_duration` is seconds. After that pause the button writes `0`. `0` means the press value stays.
 
 #### Text Control
 
@@ -446,7 +450,7 @@ controls:
 - **Number**: `min_value`, `max_value`, `step`
 - **Select**: `options` (dictionary mapping values to labels)
 - **Switch**: `on_value`, `off_value` (values written when switching)
-- **Button**: `write_value` (value written when button pressed)
+- **Button**: `button_press_value` (value written when the button is pressed, including `0`; omitted writes `1`), `button_press_duration`
 - **Text**: `encoding`, `max_length`
 
 ---
